@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "NeutrinoUI.Desktop",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build desktop",
+      "program": "${workspaceFolder}/NeutrinoUI.Desktop/bin/Debug/net10.0/NeutrinoUI.dll",
+      "cwd": "${workspaceFolder}/NeutrinoUI.Desktop/bin/Debug/net10.0",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    }
+  ]
+}

@@ -1,0 +1,406 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:NeutrinoUI"
+             x:Class="NeutrinoUI.OverlayView"
+             Background="#01000000"
+             FontFamily="Segoe UI, DejaVu Sans, Arial" FontSize="18">
+
+  <UserControl.Resources>
+    <!-- Lautsprecher-Symbole für Leiser/Lauter/Stumm (24x24) -->
+    <StreamGeometry x:Key="IconSpkBody">M3,9 H7 L12,4.5 V19.5 L7,15 H3 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconWave1">M15.5,9.5 C17,11 17,13 15.5,14.5</StreamGeometry>
+    <StreamGeometry x:Key="IconWave2">M18,7 C21,10 21,14 18,17</StreamGeometry>
+    <StreamGeometry x:Key="IconX">M15,9.5 L21,14.5 M21,9.5 L15,14.5</StreamGeometry>
+
+    <DataTemplate x:Key="RowTemplate">
+      <Border Classes="row" Classes.selected="{Binding IsSelected}" Classes.hovered="{Binding IsHovered}">
+        <Grid ColumnDefinitions="90,*,Auto" RowDefinitions="Auto,6">
+          <TextBlock Text="{Binding Left}" Foreground="#FF9DB7E0" FontWeight="SemiBold"/>
+          <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Column="2" Text="{Binding Right}" MaxWidth="320" TextTrimming="CharacterEllipsis"
+                     Foreground="#FFC8D4EA" HorizontalAlignment="Right"/>
+          <!-- Fortschritt (laufende Sendung) unterhalb der Texte; Platz bleibt auch ohne Balken reserviert -->
+          <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Value="{Binding Progress}" Maximum="100"
+                       Height="4" MinHeight="4" Margin="0,2,0,0" VerticalAlignment="Center"
+                       Foreground="#FFB9D4F7" Background="#40FFFFFF" IsVisible="{Binding ShowProgress}"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <!-- Kompakte Zeilen: 18 Kanäle bzw. 5 Sendungen -->
+    <DataTemplate x:Key="CompactRowTemplate">
+      <Border Classes="row" Classes.selected="{Binding IsSelected}" Classes.hovered="{Binding IsHovered}" MinHeight="30" Padding="10,2">
+        <Grid ColumnDefinitions="68,*,Auto" RowDefinitions="Auto,5">
+          <TextBlock Text="{Binding Left}" FontSize="15" Foreground="#FF9DB7E0" FontWeight="SemiBold"/>
+          <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="15" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Column="2" Text="{Binding Right}" FontSize="14" MaxWidth="230" TextTrimming="CharacterEllipsis"
+                     Foreground="#FFC8D4EA" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+          <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Value="{Binding Progress}" Maximum="100"
+                       Height="3" MinHeight="3" Margin="0,2,0,0" VerticalAlignment="Center"
+                       Foreground="#FFB9D4F7" Background="#40FFFFFF" IsVisible="{Binding ShowProgress}"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid>
+      <!-- Verbindungsstatus -->
+      <TextBlock Classes="status" Classes.ok="{Binding Connected}" Text="{Binding StatusText}"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,12,0,0" FontSize="13"/>
+
+      <!-- Uhr oben rechts (wie die Verbindungsinfo oben links); Klick auf den Bereich schaltet sie ein/aus -->
+      <Border Classes="clock" Background="#01000000" HorizontalAlignment="Right" VerticalAlignment="Top"
+              Margin="0,8,12,0" Padding="8,4" MinWidth="92">
+        <TextBlock Classes="status" Classes.ok="{Binding Connected}" Text="{Binding ClockSeconds}" FontSize="13" HorizontalAlignment="Right"
+                   IsVisible="{Binding ClockVisible}"/>
+      </Border>
+
+      <!-- Maus über dem TV-Bild: laufender Sender und laufende Sendung oben mittig
+           (Farbe wie die Uhr, Schriftgröße wie die Überschrift der Kanalliste; gleiche Sichtbarkeit wie die Hinweisleiste) -->
+      <StackPanel IsVisible="{Binding HintVisible}" IsHitTestVisible="False"
+                  HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0">
+        <TextBlock Classes="status" Classes.ok="{Binding Connected}" Text="{Binding TopChannelText}"
+                   FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" MaxWidth="560"/>
+        <TextBlock Classes="status" Classes.ok="{Binding Connected}" Text="{Binding NowTitle}"
+                   FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" MaxWidth="560"/>
+        <!-- 3. Zeile: Restlaufzeit der Sendung (im Menü unter Einstellungen abschaltbar) -->
+        <TextBlock Classes="status" Classes.ok="{Binding Connected}" Text="{Binding TopRemainingText}"
+                   IsVisible="{Binding TopRemainingVisible}"
+                   FontSize="18" HorizontalAlignment="Center"/>
+      </StackPanel>
+
+      <!-- Bedienhinweise (klickbar, nur bei Mausaktivität sichtbar) -->
+      <WrapPanel IsVisible="{Binding HintVisible}" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                 MaxWidth="1100" Margin="0,0,0,14" Opacity="0.85">
+        <Button Classes="hint" Focusable="False" IsTabStop="False" Tag="Up" Click="OnKeyButton" Content="{local:T hint_chan_up}"/>
+        <Button Classes="hint" Focusable="False" IsTabStop="False" Tag="Down" Click="OnKeyButton" Content="{local:T hint_chan_down}"/>
+        <Button Classes="hint" Focusable="False" IsTabStop="False" Tag="Left" Click="OnKeyButton" ToolTip.Tip="{local:T tip_vol_down}">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="←" Foreground="White"/>
+            <Viewbox Width="16" Height="16">
+              <Canvas Width="24" Height="24">
+                <Path Data="{StaticResource IconSpkBody}" Fill="White"/>
+                <Path Data="{StaticResource IconWave1}" Stroke="White" StrokeThickness="2" StrokeLineCap="Round"/>
+              </Canvas>
+            </Viewbox>
+          </StackPanel>
+        </Button>
+        <Button Classes="hint" Focusable="False" IsTabStop="False" Tag="Right" Click="OnKeyButton" ToolTip.Tip="{local:T tip_vol_up}">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="→" Foreground="White"/>
+            <Viewbox Width="16" Height="16">
+              <Canvas Width="24" Height="24">
+                <Path Data="{StaticResource IconSpkBody}" Fill="White"/>
+                <Path Data="{StaticResource IconWave1}" Stroke="White" StrokeThickness="2" StrokeLineCap="Round"/>
+                <Path Data="{StaticResource IconWave2}" Stroke="White" StrokeThickness="2" StrokeLineCap="Round"/>
+              </Canvas>
+            </Viewbox>
+          </StackPanel>
+        </Button>
+        <Button Classes="hint" Focusable="False" IsTabStop="False" Tag="Space" Click="OnKeyButton" ToolTip.Tip="{local:T tip_mute}">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="Space" Foreground="White"/>
+            <Viewbox Width="16" Height="16">
+              <Canvas Width="24" Height="24">
+                <Path Data="{StaticResource IconSpkBody}" Fill="White"/>
+                <Path Data="{StaticResource IconX}" Stroke="White" StrokeThickness="2" StrokeLineCap="Round"/>
+              </Canvas>
+            </Viewbox>
+          </StackPanel>
+        </Button>
+        <Button Classes="hint" Focusable="False" IsTabStop="False" Tag="Enter" Click="OnKeyButton" Content="{local:T hint_chanlist}"/>
+        <Button Classes="hint" Focusable="False" IsTabStop="False" Tag="E" Click="OnKeyButton" Content="E EPG"/>
+        <Button Classes="hint" Focusable="False" IsTabStop="False" Tag="I" Click="OnKeyButton" Content="I Info"/>
+        <Button Classes="hint" Focusable="False" IsTabStop="False" Tag="pad" Click="OnKeyButton" Content="{local:T hint_digits}"/>
+        <Button Classes="hint" Focusable="False" IsTabStop="False" Tag="M" Click="OnKeyButton" Content="{local:T hint_menu}"/>
+        <Button Classes="hint" Focusable="False" IsTabStop="False" Tag="F11" Click="OnKeyButton" Content="{local:T hint_fullscreen}"/>
+        <Button Classes="hint" Focusable="False" IsTabStop="False" Tag="Escape" Click="OnKeyButton" Content="{local:T hint_quit}"/>
+      </WrapPanel>
+
+      <!-- Zifferneingabe (Taste 0–9 oder Klick auf "0–9 Ziffern"): klickbare Ziffern, OK und Abbrechen -->
+      <Border Classes="panel" Background="{Binding PanelBrush}" IsVisible="{Binding NumberPadVisible}"
+              HorizontalAlignment="Center" VerticalAlignment="Center" Width="300" Padding="16">
+        <StackPanel Spacing="12">
+          <Border Background="#99000000" CornerRadius="8" Padding="12,6" MinHeight="66">
+            <TextBlock Text="{Binding NumberBuffer}" FontSize="44" FontWeight="Bold" Foreground="#FF7FB0F0"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <UniformGrid Columns="3">
+            <Button Classes="pad" Focusable="False" IsTabStop="False" Content="1" Tag="1" Click="OnPadButton"/>
+            <Button Classes="pad" Focusable="False" IsTabStop="False" Content="2" Tag="2" Click="OnPadButton"/>
+            <Button Classes="pad" Focusable="False" IsTabStop="False" Content="3" Tag="3" Click="OnPadButton"/>
+            <Button Classes="pad" Focusable="False" IsTabStop="False" Content="4" Tag="4" Click="OnPadButton"/>
+            <Button Classes="pad" Focusable="False" IsTabStop="False" Content="5" Tag="5" Click="OnPadButton"/>
+            <Button Classes="pad" Focusable="False" IsTabStop="False" Content="6" Tag="6" Click="OnPadButton"/>
+            <Button Classes="pad" Focusable="False" IsTabStop="False" Content="7" Tag="7" Click="OnPadButton"/>
+            <Button Classes="pad" Focusable="False" IsTabStop="False" Content="8" Tag="8" Click="OnPadButton"/>
+            <Button Classes="pad" Focusable="False" IsTabStop="False" Content="9" Tag="9" Click="OnPadButton"/>
+            <Button Classes="pad" Focusable="False" IsTabStop="False" Content="{local:T btn_cancel}" FontSize="14" Foreground="#FFE57373" Tag="cancel" Click="OnPadButton"/>
+            <Button Classes="pad" Focusable="False" IsTabStop="False" Content="0" Tag="0" Click="OnPadButton"/>
+            <Button Classes="pad" Focusable="False" IsTabStop="False" Content="OK" FontWeight="Bold" Foreground="#FF9BE59B" Tag="ok" Click="OnPadButton"/>
+          </UniformGrid>
+        </StackPanel>
+      </Border>
+
+      <!-- Lautstärke -->
+      <Border IsVisible="{Binding VolumeVisible}" Classes="panel" Background="{Binding PanelBrush}" HorizontalAlignment="Right" VerticalAlignment="Top"
+              Margin="0,40,50,0" Padding="20,12" Width="300">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding VolumeText}" FontSize="16"/>
+          <ProgressBar Value="{Binding Volume}" Maximum="100" Height="10" MinHeight="10"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Hinweis-Box -->
+      <Border IsVisible="{Binding MessageVisible}" Classes="panel" Background="{Binding PanelBrush}" HorizontalAlignment="Center" VerticalAlignment="Top"
+              Margin="0,40,0,0" Padding="28,14">
+        <TextBlock Text="{Binding MessageText}" FontSize="18"/>
+      </Border>
+
+      <!-- Info: Langer EPG + Infobar in einem unten verankerten Stapel: kleiner fester Abstand (8 px),
+           die Höhe des Langen EPG passt sich dem Inhalt an -->
+      <StackPanel VerticalAlignment="Bottom" Margin="70,0,70,50" Spacing="8">
+      <!-- Info: Langer EPG der laufenden Sendung; gleiche Höhe wie der Lange EPG der Kanalliste (460 px = 2/3 von 690),
+           scrollbar, bleibt bei Mausbewegung darüber stehen -->
+      <Border Classes="panel infoepg" Background="{Binding PanelBrush}" IsVisible="{Binding InfoLongVisible}"
+              PointerEntered="OnInfoEpgEntered" PointerExited="OnInfoEpgExited"
+              HorizontalAlignment="Right" Width="480" Height="460">
+        <Grid Margin="16,12,10,10" RowDefinitions="Auto,Auto,*" RowSpacing="6">
+          <TextBlock Text="{Binding InfoLongTitle}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Row="1" Text="{Binding InfoLongTimes}" FontSize="14" Foreground="#FF9DB7E0"/>
+          <ScrollViewer x:Name="InfoScroll" Classes="longepg" Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled" Margin="0,6,0,0">
+            <TextBlock Text="{Binding InfoLongText}" FontSize="15" Foreground="#FFC8D4EA" TextWrapping="Wrap" Margin="0,0,10,0"/>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+      <!-- Infobar -->
+      <Border IsVisible="{Binding InfoBarVisible}" Classes="panel infobar" Background="{Binding PanelBrush}">
+        <StackPanel>
+          <Border Classes="header" Background="{Binding HeaderBrush}">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+              <TextBlock Text="{Binding ChannelNumberText}" FontSize="30" FontWeight="Bold"
+                         Foreground="#FF7FB0F0" Margin="0,0,20,0"/>
+              <TextBlock Grid.Column="1" Text="{Binding CurrentName}" FontSize="30" FontWeight="SemiBold"/>
+              <TextBlock Grid.Column="2" Text="{Binding ReceiverText}" FontSize="14"
+                         Foreground="#FF9DB7E0" VerticalAlignment="Center" Margin="0,0,24,0"/>
+              <StackPanel Grid.Column="3" HorizontalAlignment="Right">
+                <TextBlock Text="{Binding Clock}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                <TextBlock Text="{Binding DateText}" FontSize="12" Foreground="#FF9DB7E0" HorizontalAlignment="Right"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Grid Margin="20,12,20,14" RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="130,*,Auto" RowSpacing="6">
+            <TextBlock Grid.Row="0" Text="{Binding NowTimes}" Foreground="#FF9DB7E0"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding NowTitle}" FontWeight="SemiBold"
+                       FontSize="22" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding RemainingText}" Foreground="#FF9DB7E0"/>
+
+            <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Value="{Binding Progress}" Maximum="100" Margin="0,2"/>
+
+            <TextBlock Grid.Row="2" Text="{Binding NextTimes}" Foreground="#FF7C8DAE"/>
+            <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding NextTitle}"
+                       Foreground="#FFC8D4EA" TextTrimming="CharacterEllipsis"/>
+
+            <Grid Grid.Row="3" Grid.ColumnSpan="3" ColumnDefinitions="Auto,140,Auto,140,*,Auto" Margin="0,6,0,0">
+              <TextBlock Text="{Binding SnrText}" IsVisible="{Binding SignalVisible}" Width="76" FontSize="13" Foreground="#FF9DB7E0" Margin="0,0,10,0"/>
+              <ProgressBar Grid.Column="1" Value="{Binding Snr}" IsVisible="{Binding SignalVisible}" MinWidth="0" Width="140" Maximum="100" Foreground="#FF4CAF50"/>
+              <TextBlock Grid.Column="2" Text="{Binding AgcText}" IsVisible="{Binding SignalVisible}" Width="76" FontSize="13" Foreground="#FF9DB7E0" Margin="24,0,10,0"/>
+              <ProgressBar Grid.Column="3" Value="{Binding Agc}" IsVisible="{Binding SignalVisible}" MinWidth="0" Width="140" Maximum="100" Foreground="#FFFFC107"/>
+              <TextBlock Grid.Column="4" Text="{Binding SatText}" IsVisible="{Binding SignalVisible}" FontSize="13" Foreground="#FF9DB7E0"
+                         Margin="24,0,12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              <StackPanel Grid.Column="5" Orientation="Horizontal">
+                <Border Classes="chip"><TextBlock Text="HD" FontSize="12"/></Border>
+                <Border Classes="chip"><TextBlock Text="DD" FontSize="12"/></Border>
+                <Border Classes="chip"><TextBlock Text="TXT" FontSize="12"/></Border>
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </StackPanel>
+      </Border>
+      </StackPanel>
+
+      <!-- Kanalliste (18 Zeilen) mit Langem EPG (2/3) und EPG-Events (1/3) rechts daneben -->
+      <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding ChannelListVisible}"
+                  HorizontalAlignment="Center" VerticalAlignment="Center">
+
+        <Border Classes="panel" Background="{Binding PanelBrush}" Width="680" Height="690">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Border Classes="header listheader" Background="{Binding HeaderBrush}" Padding="16,8" ToolTip.Tip="{local:T tip_bouquets}">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <!-- links: Bouquet/Sender zurück, Eintrag rauf, Seite rauf -->
+                <StackPanel Classes="navbar" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button Classes="nav" Focusable="False" IsTabStop="False" Content="◀" Click="OnPrevBouquet" IsVisible="{Binding BouquetNavVisible}"/>
+                  <Button Classes="nav" Focusable="False" IsTabStop="False" Tag="Up" Click="OnKeyButton" ToolTip.Tip="{local:T tip_up}" Content="▲"/>
+                  <Button Classes="nav" Focusable="False" IsTabStop="False" Tag="PageUp" Click="OnKeyButton" ToolTip.Tip="{local:T tip_pgup}" Padding="12,2">
+                    <StackPanel Spacing="-5">
+                      <TextBlock Text="▲" FontSize="11" HorizontalAlignment="Center"/>
+                      <TextBlock Text="▲" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding BouquetName}" FontSize="22" FontWeight="SemiBold" Foreground="#FF7FB0F0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <!-- rechts: Seite runter, Eintrag runter, Bouquet/Sender vor -->
+                <StackPanel Classes="navbar" Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button Classes="nav" Focusable="False" IsTabStop="False" Tag="PageDown" Click="OnKeyButton" ToolTip.Tip="{local:T tip_pgdn}" Padding="12,2">
+                    <StackPanel Spacing="-5">
+                      <TextBlock Text="▼" FontSize="11" HorizontalAlignment="Center"/>
+                      <TextBlock Text="▼" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="nav" Focusable="False" IsTabStop="False" Tag="Down" Click="OnKeyButton" ToolTip.Tip="{local:T tip_down}" Content="▼"/>
+                  <Button Classes="nav" Focusable="False" IsTabStop="False" Content="▶" Click="OnNextBouquet" IsVisible="{Binding BouquetNavVisible}"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                <ItemsControl ItemsSource="{Binding ChannelPager.Visible}" ItemTemplate="{StaticResource CompactRowTemplate}" Margin="8,6,0,6"/>
+                <ScrollBar Grid.Column="1" Orientation="Vertical" Margin="0,6,4,6"
+                           Maximum="{Binding ChannelPager.ScrollMax}" ViewportSize="{Binding ChannelPager.ScrollViewport}"
+                           Value="{Binding ChannelPager.ScrollValue, Mode=TwoWay}" IsVisible="{Binding ChannelPager.ScrollVisible}"/>
+              </Grid>
+            <Border Grid.Row="2" Classes="footer" Background="{Binding HeaderBrush}" Padding="10,5">
+              <!-- alle fünf Funktionstasten in einer Zeile (kurze Beschriftungen, Panel 680 breit) -->
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="1" Click="OnColorKey">
+                <StackPanel Orientation="Horizontal"><Ellipse Classes="key" Fill="#FFE53935"/><TextBlock Text="{Binding F1Text}" FontSize="13"/></StackPanel>
+              </Button>
+              <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="2" Click="OnColorKey">
+                <StackPanel Orientation="Horizontal"><Ellipse Classes="key" Fill="#FF43A047"/><TextBlock Text="{local:T list_f2}" FontSize="13"/></StackPanel>
+              </Button>
+              <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="3" Click="OnColorKey">
+                <StackPanel Orientation="Horizontal"><Ellipse Classes="key" Fill="#FFFDD835"/><TextBlock Text="{local:T list_f3}" FontSize="13"/><TextBlock Text="{Binding SortText}" FontSize="13" Margin="4,0,0,0"/></StackPanel>
+              </Button>
+              <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="4" Click="OnColorKey">
+                <StackPanel Orientation="Horizontal"><Ellipse Classes="key" Fill="#FF1E88E5"/><TextBlock Text="F4 EPG" FontSize="13"/></StackPanel>
+              </Button>
+              <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="5" Click="OnColorKey">
+                <StackPanel Orientation="Horizontal"><Ellipse Classes="key" Fill="#FF9E9E9E"/><TextBlock Text="{local:T list_f5}" FontSize="13"/></StackPanel>
+              </Button>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+
+        <Border Classes="panel detailarea" Background="{Binding PanelBrush}" Width="480" Height="690">
+          <Grid RowDefinitions="2*,*">
+
+            <!-- Langer EPG (2/3), ohne Überschrift; der Text scrollt (Mausrad darüber) -->
+            <Grid Margin="16,14,10,10" RowDefinitions="Auto,Auto,*" RowSpacing="6">
+              <TextBlock Text="{Binding DetailTitle}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Row="1" Text="{Binding DetailTimes}" FontSize="14" Foreground="#FF9DB7E0"/>
+              <ScrollViewer x:Name="DetailScroll" Classes="longepg" Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                            HorizontalScrollBarVisibility="Disabled" Margin="0,6,0,0">
+                <TextBlock Text="{Binding DetailText}" FontSize="15" Foreground="#FFC8D4EA" TextWrapping="Wrap" Margin="0,0,10,0"/>
+              </ScrollViewer>
+            </Grid>
+
+            <!-- EPG-Events (1/3), ohne Überschrift; Mausrad über diesem Bereich wählt die Sendung -->
+            <Border Grid.Row="1" Classes="eventspane" Background="Transparent" BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0">
+              <Grid ColumnDefinitions="*,Auto">
+                <ItemsControl ItemsSource="{Binding EventPager.Visible}" ItemTemplate="{StaticResource CompactRowTemplate}" Margin="8,6,0,6"/>
+                <ScrollBar Grid.Column="1" Orientation="Vertical" Margin="0,6,4,6"
+                           Maximum="{Binding EventPager.ScrollMax}" ViewportSize="{Binding EventPager.ScrollViewport}"
+                           Value="{Binding EventPager.ScrollValue, Mode=TwoWay}" IsVisible="{Binding EventPager.ScrollVisible}"/>
+              </Grid>
+            </Border>
+
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <!-- EPG eines Senders: Liste links wie die Kanalliste, Langer EPG rechts über die volle Höhe (3/3) -->
+      <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding EpgVisible}"
+                  HorizontalAlignment="Center" VerticalAlignment="Center">
+
+        <Border Classes="panel" Background="{Binding PanelBrush}" Width="600" Height="690">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Border Classes="header" Background="{Binding HeaderBrush}" Padding="16,8">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <!-- links: Bouquet/Sender zurück, Eintrag rauf, Seite rauf -->
+                <StackPanel Classes="navbar" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button Classes="nav" Focusable="False" IsTabStop="False" Content="◀" Click="OnPrevEpgChannel"/>
+                  <Button Classes="nav" Focusable="False" IsTabStop="False" Tag="Up" Click="OnKeyButton" ToolTip.Tip="{local:T tip_up}" Content="▲"/>
+                  <Button Classes="nav" Focusable="False" IsTabStop="False" Tag="PageUp" Click="OnKeyButton" ToolTip.Tip="{local:T tip_pgup}" Padding="12,2">
+                    <StackPanel Spacing="-5">
+                      <TextBlock Text="▲" FontSize="11" HorizontalAlignment="Center"/>
+                      <TextBlock Text="▲" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding EpgChannelName}" FontSize="22" FontWeight="SemiBold" Foreground="#FF7FB0F0"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="8,0"/>
+                <!-- rechts: Seite runter, Eintrag runter, Bouquet/Sender vor -->
+                <StackPanel Classes="navbar" Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button Classes="nav" Focusable="False" IsTabStop="False" Tag="PageDown" Click="OnKeyButton" ToolTip.Tip="{local:T tip_pgdn}" Padding="12,2">
+                    <StackPanel Spacing="-5">
+                      <TextBlock Text="▼" FontSize="11" HorizontalAlignment="Center"/>
+                      <TextBlock Text="▼" FontSize="11" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="nav" Focusable="False" IsTabStop="False" Tag="Down" Click="OnKeyButton" ToolTip.Tip="{local:T tip_down}" Content="▼"/>
+                  <Button Classes="nav" Focusable="False" IsTabStop="False" Content="▶" Click="OnNextEpgChannel"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                <ItemsControl ItemsSource="{Binding EpgPager.Visible}" ItemTemplate="{StaticResource CompactRowTemplate}" Margin="8,6,0,6"/>
+                <ScrollBar Grid.Column="1" Orientation="Vertical" Margin="0,6,4,6"
+                           Maximum="{Binding EpgPager.ScrollMax}" ViewportSize="{Binding EpgPager.ScrollViewport}"
+                           Value="{Binding EpgPager.ScrollValue, Mode=TwoWay}" IsVisible="{Binding EpgPager.ScrollVisible}"/>
+              </Grid>
+            <Border Grid.Row="2" Classes="footer" Background="{Binding HeaderBrush}" Padding="12,8">
+              <WrapPanel VerticalAlignment="Center">
+                <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="Left" Click="OnKeyButton"><TextBlock Text="{local:T epg_prev}" FontSize="13"/></Button>
+                <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="Right" Click="OnKeyButton"><TextBlock Text="{local:T epg_next}" FontSize="13"/></Button>
+                <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="PageUp" Click="OnKeyButton"><TextBlock Text="{local:T key_pgup}" FontSize="13"/></Button>
+                <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="PageDown" Click="OnKeyButton"><TextBlock Text="{local:T key_pgdn}" FontSize="13"/></Button>
+                <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="Escape" Click="OnKeyButton"><TextBlock Text="{local:T hint_back}" FontSize="13"/></Button>
+                <TextBlock Text="{local:T hint_select}" FontSize="13" Foreground="#FF9DB7E0" VerticalAlignment="Center"/>
+              </WrapPanel>
+            </Border>
+          </Grid>
+        </Border>
+
+        <Border Classes="panel" Background="{Binding PanelBrush}" Width="480" Height="690">
+          <Grid Margin="16,14,10,14" RowDefinitions="Auto,Auto,*" RowSpacing="6">
+            <TextBlock Text="{Binding EpgDetailTitle}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Grid.Row="1" Text="{Binding EpgDetailTimes}" FontSize="14" Foreground="#FF9DB7E0"/>
+            <ScrollViewer x:Name="EpgScroll" Classes="longepg" Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled" Margin="0,6,0,0">
+              <TextBlock Text="{Binding EpgDetailText}" FontSize="15" Foreground="#FFC8D4EA" TextWrapping="Wrap" Margin="0,0,10,0"/>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <!-- Hauptmenü -->
+      <Border IsVisible="{Binding MenuVisible}" Classes="panel" Background="{Binding PanelBrush}" Width="540"
+              HorizontalAlignment="Left" VerticalAlignment="Center" Margin="90,0,0,0">
+        <StackPanel>
+          <Border Classes="header" Background="{Binding HeaderBrush}">
+            <TextBlock Text="{Binding MenuTitle}" FontSize="24" FontWeight="SemiBold"/>
+          </Border>
+          <Grid ColumnDefinitions="*,Auto">
+                <ItemsControl ItemsSource="{Binding MenuPager.Visible}" ItemTemplate="{StaticResource RowTemplate}" Margin="10,8,0,8"/>
+                <ScrollBar Grid.Column="1" Orientation="Vertical" Margin="0,6,4,6"
+                           Maximum="{Binding MenuPager.ScrollMax}" ViewportSize="{Binding MenuPager.ScrollViewport}"
+                           Value="{Binding MenuPager.ScrollValue, Mode=TwoWay}" IsVisible="{Binding MenuPager.ScrollVisible}"/>
+              </Grid>
+          <Border Classes="footer" Background="{Binding HeaderBrush}">
+            <WrapPanel VerticalAlignment="Center">
+            <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="Enter" Click="OnKeyButton"><TextBlock Text="Enter OK" FontSize="13"/></Button>
+            <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="Escape" Click="OnKeyButton"><TextBlock Text="{local:T hint_back}" FontSize="13"/></Button>
+            <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="M" Click="OnKeyButton"><TextBlock Text="{local:T hint_close}" FontSize="13"/></Button>
+            <TextBlock Text="{local:T hint_direct}" FontSize="13" Foreground="#FF9DB7E0" VerticalAlignment="Center"/>
+          </WrapPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Version der App (alle Projekte): Hauptversion.Nebenversion.Patch.Build
+    Beginn: 0.1.0.0 (aktuell siehe unten). Bei jeder neuen Auslieferung wird die ZWEITE Stelle um 1 erhöht (0.1.0.0 → 0.2.0.0 → 0.3.0.0 …).
+    Die Version steht in der Programmdatei, im Fenstertitel, im Menü (Eintrag „Version“) und in der Android-APK
+    (versionName = Version, versionCode = zweite Stelle).
+  -->
+  <PropertyGroup>
+    <Version>0.2.0.0</Version>
+    <InformationalVersion>0.2.0.0</InformationalVersion>
+  </PropertyGroup>
+</Project>

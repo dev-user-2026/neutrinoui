@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:NeutrinoUI"
+             x:Class="NeutrinoUI.ConnectionView">
+  <StackPanel Margin="24" Spacing="8">
+    <TextBlock Text="Enigma2-Receiver (OpenWebif)" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,6"/>
+
+    <TextBlock Text="{local:T conn_host}"/>
+    <TextBox x:Name="HostBox" Watermark="{local:T conn_host_example}"/>
+
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <StackPanel Spacing="4">
+        <TextBlock Text="Port"/>
+        <TextBox x:Name="PortBox" Text="80"/>
+      </StackPanel>
+      <CheckBox x:Name="HttpsBox" Grid.Column="1" Content="HTTPS" VerticalAlignment="Bottom"/>
+    </Grid>
+
+    <TextBlock Text="{local:T conn_user}"/>
+    <TextBox x:Name="UserBox"/>
+
+    <TextBlock Text="{local:T conn_pass}"/>
+    <TextBox x:Name="PassBox" PasswordChar="●"/>
+
+    <Border Height="1" Background="#33888888" Margin="0,8"/>
+    <CheckBox x:Name="PlayVideoBox" Content="{local:T conn_video}"/>
+    <CheckBox x:Name="PlaylistBox" Content="{local:T conn_playlist}"/>
+    <StackPanel Orientation="Horizontal" Spacing="12">
+      <TextBlock Text="{local:T conn_streamport}" VerticalAlignment="Center"/>
+      <TextBox x:Name="StreamPortBox" Width="100" Text="8001"/>
+    </StackPanel>
+    <CheckBox x:Name="ZapReceiverBox" Content="{local:T conn_zap}"/>
+
+    <TextBlock x:Name="ErrorText" Foreground="#FFE57373" IsVisible="False" TextWrapping="Wrap"/>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
+      <Button Content="{local:T btn_cancel}" IsCancel="True" Click="OnCancel"/>
+      <Button Content="{local:T btn_connect}" IsDefault="True" Click="OnConnect"/>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

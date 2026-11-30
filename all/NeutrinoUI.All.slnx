@@ -1,0 +1,7 @@
+<Solution>
+  <!-- Alle Projekte inkl. Android (braucht die .NET-Workload "android", Android SDK und JDK 21).
+       Liegt absichtlich nicht im Hauptordner, damit "dotnet build" dort eindeutig NeutrinoUI.slnx (Desktop) verwendet. -->
+  <Project Path="../NeutrinoUI.Desktop/NeutrinoUI.Desktop.csproj" />
+  <Project Path="../NeutrinoUI.Core/NeutrinoUI.Core.csproj" />
+  <Project Path="../NeutrinoUI.Android/NeutrinoUI.Android.csproj" />
+</Solution>

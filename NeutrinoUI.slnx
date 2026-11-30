@@ -1,0 +1,5 @@
+<Solution>
+  <!-- Standard: Desktop (zuerst = Startprojekt in Visual Studio). Android: NeutrinoUI.All.slnx oder das Projekt direkt bauen. -->
+  <Project Path="NeutrinoUI.Desktop/NeutrinoUI.Desktop.csproj" />
+  <Project Path="NeutrinoUI.Core/NeutrinoUI.Core.csproj" />
+</Solution>

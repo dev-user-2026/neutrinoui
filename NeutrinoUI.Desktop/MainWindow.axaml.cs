@@ -1,0 +1,196 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Threading;
+using LibVLCSharp.Avalonia;
+
+namespace NeutrinoUI;
+
+public partial class MainWindow : Window
+{
+    readonly MainViewModel _vm = new();
+    OverlayWindow? _overlay;
+    // Unter Linux/X11 übernimmt der Fenstermanager Position/Größe des Overlays oft erst nach dem Anzeigen
+    // (und das Hauptfenster meldet seine Position erst nach dem ersten Verschieben richtig):
+    // deshalb wird das Overlay nach dem Start einige Sekunden lang nachsynchronisiert.
+    readonly DispatcherTimer _syncTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    int _syncTicks;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        Title = $"Neutrino – Enigma2 {AppInfo.Version}";
+        DataContext = _vm;
+
+        _vm.ExitRequested += () => Close();
+        _vm.ConnectionDialogRequested += async settings =>
+        {
+            // Overlay ausblenden, sonst könnte es den modalen Dialog verdecken
+            _overlay?.Hide();
+            var dialog = new ConnectionDialog(settings);
+            var result = await dialog.ShowDialog<ConnectionSettings?>(this);
+            if (_overlay != null)
+            {
+                _overlay.Show(this);
+                SyncOverlay(force: true);
+            }
+            Focus();
+            if (result != null) await _vm.ApplySettingsAsync(result);
+        };
+
+        KeyDown += OnKeyDown;
+        // Klicks, die im Hauptfenster statt im Overlay ankommen (z. B. Debian/X11, wenn das Overlay keine
+        // Mauseingaben bekommt): dieselben Aktionen wie im Overlay – Klick = Kanalliste, Doppelklick = Vollbild,
+        // Rechtsklick = Info/EPG, Mittelklick = Menü (jeweils im TV-Bild)
+        PointerPressed += (_, e) =>
+        {
+            _vm.NotifyMouseActivity();
+            var kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
+
+            if (kind == PointerUpdateKind.MiddleButtonPressed) _vm.ToggleMenu();
+            else if (kind == PointerUpdateKind.LeftButtonPressed) _overlay?.BackgroundLeftClick(e.ClickCount);
+            else if (kind == PointerUpdateKind.RightButtonPressed) _overlay?.RightClick();
+            else return;
+
+            e.Handled = true;
+        };
+        PointerMoved += (_, _) => _vm.NotifyMouseActivity();
+        PropertyChanged += (_, e) =>
+        {
+            if (e.Property == WindowStateProperty)
+            {
+                _overlay?.SetFullscreen(WindowState == WindowState.FullScreen);
+                Dispatcher.UIThread.Post(() => SyncOverlay(force: true), DispatcherPriority.Background);
+            }
+        };
+        PointerWheelChanged += (_, e) =>
+        {
+            _vm.WheelVolume(e.Delta.Y);   // Ereignisse im Hauptfenster liegen außerhalb der Oberfläche
+            e.Handled = true;
+        };
+        PositionChanged += (_, _) => SyncOverlay();
+        Activated += (_, _) => SyncOverlay();
+        RootGrid.LayoutUpdated += (_, _) => SyncOverlay();
+
+        Opened += async (_, _) =>
+        {
+            AttachVideo();
+            ShowOverlay();
+            Focus();
+            await _vm.StartAsync();
+        };
+        Closed += (_, _) => _vm.Dispose();
+    }
+
+    /// <summary>Legt den VideoView an; bei einem Fehler läuft die App ohne Videobild weiter (error.log).</summary>
+    void AttachVideo()
+    {
+        // libmpv: eigenes OpenGL-Control (kein natives Fenster)
+        if (_vm.Video is MpvPlayer mpv)
+        {
+            Control? mpvView = null;
+            try
+            {
+                mpvView = new MpvVideoView(mpv);
+                RootGrid.Children.Add(mpvView);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write(ex);
+                try { if (mpvView != null) RootGrid.Children.Remove(mpvView); }
+                catch (Exception ex2) { AppLog.Write(ex2); }
+                _vm.DisableVideo($"{ex.GetBaseException().Message} ({Loc.T("see_log", AppLog.FilePath)})");
+            }
+            return;
+        }
+
+        var player = _vm.MediaPlayer;
+        if (player == null) return;          // Video-Player nicht verfügbar
+
+        VideoView? view = null;
+        try
+        {
+            view = new VideoView { MediaPlayer = player };
+            RootGrid.Children.Add(view);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write(ex);
+            try { if (view != null) RootGrid.Children.Remove(view); }
+            catch (Exception ex2) { AppLog.Write(ex2); }
+            _vm.DisableVideo($"{ex.GetBaseException().Message} ({Loc.T("see_log", AppLog.FilePath)})");
+        }
+    }
+
+    void ShowOverlay()
+    {
+        _overlay = new OverlayWindow(_vm);
+        _overlay.KeyDown += OnKeyDown;
+        _overlay.ToggleFullscreenRequested += ToggleFullscreen;
+        _overlay.Opened += (_, _) => SyncOverlay(force: true);   // erst jetzt ist das Fenster beim Fenstermanager angemeldet
+
+        _syncTimer.Tick += (_, _) =>
+        {
+            SyncOverlay();
+            if (!OperatingSystem.IsLinux() && ++_syncTicks >= 20) _syncTimer.Stop();   // Windows: ca. 5 s; Linux: dauerhaft
+        };
+
+        SyncOverlay(force: true);
+        _overlay.Show(this);
+        SyncOverlay(force: true);
+        _overlay.SetFullscreen(WindowState == WindowState.FullScreen);
+
+        _syncTicks = 0;
+        _syncTimer.Start();
+    }
+
+    /// <summary>Hält das Overlay-Fenster deckungsgleich über dem Videobereich.</summary>
+    void SyncOverlay(bool force = false)
+    {
+        if (_overlay == null) return;
+
+        var size = RootGrid.Bounds.Size;
+        if (size.Width < 1 || size.Height < 1) return;
+
+        // Unter X11 (Cinnamon/Muffin) ist die von Avalonia gemeldete Fensterposition bis zum ersten Verschieben
+        // oft veraltet -> echte Position direkt vom X-Server lesen
+        PixelPoint origin;
+        if (!TryGetX11Origin(out origin))
+            origin = RootGrid.PointToScreen(new Point(0, 0));
+
+        // Mit dem tatsächlichen Zustand des Overlays vergleichen, nicht mit dem zuletzt gesetzten Wert:
+        // ein vom Fenstermanager ignorierter Wert würde sonst nie erneut gesetzt.
+        var pos = _overlay.Position;
+        if (force || Math.Abs(pos.X - origin.X) > 1 || Math.Abs(pos.Y - origin.Y) > 1)
+            _overlay.Position = origin;
+
+        var client = _overlay.ClientSize;
+        if (force || Math.Abs(client.Width - size.Width) > 1 || Math.Abs(client.Height - size.Height) > 1)
+        {
+            _overlay.Width = size.Width;
+            _overlay.Height = size.Height;
+        }
+    }
+
+    bool TryGetX11Origin(out PixelPoint origin)
+    {
+        origin = default;
+        if (!OperatingSystem.IsLinux()) return false;
+
+        var handle = TryGetPlatformHandle();
+        return handle != null && handle.HandleDescriptor == "XID"
+            && X11Native.TryGetClientOrigin(handle.Handle, out origin);
+    }
+
+    void ToggleFullscreen() =>
+        WindowState = WindowState == WindowState.FullScreen ? WindowState.Normal : WindowState.FullScreen;
+
+    void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F11)
+            ToggleFullscreen();
+        else
+            _vm.OnKey(e.Key);
+        e.Handled = true;
+    }
+}
