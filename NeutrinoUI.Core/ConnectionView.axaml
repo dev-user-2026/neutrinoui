@@ -3,8 +3,6 @@
              xmlns:local="using:NeutrinoUI"
              x:Class="NeutrinoUI.ConnectionView">
   <StackPanel Margin="24" Spacing="8">
-    <TextBlock Text="Enigma2-Receiver (OpenWebif)" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,6"/>
-
     <TextBlock Text="{local:T conn_host}"/>
     <TextBox x:Name="HostBox" Watermark="{local:T conn_host_example}"/>
 

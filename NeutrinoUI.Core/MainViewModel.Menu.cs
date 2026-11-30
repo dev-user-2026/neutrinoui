@@ -68,24 +68,24 @@ public sealed partial class MainViewModel
 
     List<Row> MainRows() => new()
     {
-        new Row { Left = "1", Title = Loc.T("menu_tv"), Action = CloseMenu },
-        new Row { Left = "2", Title = Loc.T("menu_settings"), Right = "›", Action = () => PushMenu("menu_settings", SettingsRows) },
-        new Row { Left = "3", Title = Loc.T("menu_receiver"), Right = "›", Action = () => PushMenu("menu_receiver", ReceiverRows) },
-        new Row { Left = "4", Title = Loc.T("menu_keys"), Right = "›", Action = () => PushMenu("menu_keys", KeyRows) },
-        new Row { Left = "5", Title = Loc.T("menu_restart_playback"), Action = () => { CloseMenu(); RestartPlayback(); } },
+        new Row { Title = Loc.T("menu_tv"), Action = CloseMenu },
+        new Row { Title = Loc.T("menu_settings"), Right = "›", Action = () => PushMenu("menu_settings", SettingsRows) },
+        new Row { Title = Loc.T("menu_receiver"), Right = "›", Action = () => PushMenu("menu_receiver", ReceiverRows) },
+        new Row { Title = Loc.T("menu_keys"), Right = "›", Action = () => PushMenu("menu_keys", KeyRows) },
+        new Row { Title = Loc.T("menu_restart_playback"), Action = () => { CloseMenu(); RestartPlayback(); } },
         new Row
         {
-            Left = "6", Title = Loc.T("menu_reload_lists"),
+            Title = Loc.T("menu_reload_lists"),
             Right = _cacheSavedAt?.ToString("g", Loc.Culture) ?? "",      // Stand der lokalen Kopie
             Action = () => { CloseMenu(); _ = ReloadChannelListsAsync(); },
         },
-        new Row { Left = "7", Title = Loc.T("menu_version"), Right = AppInfo.Version },
-        new Row { Left = "0", Title = Loc.T("menu_quit"), Action = () => ExitRequested?.Invoke() },
+        new Row { Title = Loc.T("menu_version"), Right = AppInfo.Version },
+        new Row { Title = Loc.T("menu_quit"), Action = () => ExitRequested?.Invoke() },
     };
 
     Row Cycle(string key, string title, string[] options, int slot, Action? changed = null)
     {
-        var row = new Row { Left = key, Title = title, Tag = slot };
+        var row = new Row { Title = title, Tag = slot };
         void Update() => row.Right = $"‹ {options[_settingSlots[slot]]} ›";
         Update();
         row.LeftAction = () => { _settingSlots[slot] = (_settingSlots[slot] - 1 + options.Length) % options.Length; Update(); changed?.Invoke(); };
@@ -101,7 +101,7 @@ public sealed partial class MainViewModel
     /// <summary>Menüeintrag: Uhr oben rechts ein/aus (wie der Klick auf die Uhr).</summary>
     Row ClockRow(string key)
     {
-        var row = new Row { Left = key, Title = Loc.T("menu_clock") };
+        var row = new Row { Title = Loc.T("menu_clock") };
         void Update() => row.Right = $"‹ {Loc.T(_settings.ShowClock ? "opt_on" : "opt_off")} ›";
         Update();
         row.Action = () =>
@@ -115,7 +115,7 @@ public sealed partial class MainViewModel
     /// <summary>Menüeintrag: Restlaufzeit (3. Zeile beim Hover über dem TV-Bild) ein/aus.</summary>
     Row RemainingRow(string key)
     {
-        var row = new Row { Left = key, Title = Loc.T("menu_remaining") };
+        var row = new Row { Title = Loc.T("menu_remaining") };
         void Update() => row.Right = $"‹ {Loc.T(_settings.ShowRemaining ? "opt_on" : "opt_off")} ›";
         Update();
         row.Action = () =>
@@ -131,7 +131,7 @@ public sealed partial class MainViewModel
     /// <summary>Menüeintrag: Anzeigesprache wechseln (Sprachen aus <see cref="Loc.Available"/>).</summary>
     Row LanguageRow(string key)
     {
-        var row = new Row { Left = key, Title = Loc.T("menu_language"), Right = $"‹ {Loc.Current.Name} ›" };
+        var row = new Row { Title = Loc.T("menu_language"), Right = $"‹ {Loc.Current.Name} ›" };
         row.Action = () =>
         {
             var next = Loc.Next();
@@ -147,7 +147,7 @@ public sealed partial class MainViewModel
     /// <summary>Menüeintrag (Desktop): Video-Backend LibVLC oder libmpv (Prototyp); gilt nach einem Neustart der App.</summary>
     Row VideoBackendRow(string key)
     {
-        var row = new Row { Left = key, Title = Loc.T("menu_video_backend") };
+        var row = new Row { Title = Loc.T("menu_video_backend") };
         void Update() => row.Right = $"‹ {(_settings.VideoBackend == "mpv" ? "mpv" : "LibVLC")} ›";
         Update();
         row.Action = () =>
@@ -167,7 +167,7 @@ public sealed partial class MainViewModel
     Row AudioOutputRow(string key)
     {
         string Label(string v) => v switch { "opensles" => "OpenSL ES", "audiotrack" => "AudioTrack", _ => Loc.T("opt_auto") };
-        var row = new Row { Left = key, Title = Loc.T("menu_audio_output") };
+        var row = new Row { Title = Loc.T("menu_audio_output") };
         void Update() => row.Right = $"‹ {Label(_settings.AudioOutput)} ›";
         Update();
         row.Action = () =>
@@ -199,16 +199,16 @@ public sealed partial class MainViewModel
             Raise(nameof(SortText));
         }),
         LanguageRow("6"),
-        new Row { Left = "8", Title = Loc.T("menu_add_language"), Right = "›", Action = () => { SaveMenuSelection(); CloseMenu(); AddLanguageRequested?.Invoke(); } },
+        new Row { Title = Loc.T("menu_add_language"), Right = "›", Action = () => { SaveMenuSelection(); CloseMenu(); AddLanguageRequested?.Invoke(); } },
     }.Concat(OperatingSystem.IsAndroid() ? new[] { AudioOutputRow("7") } : new[] { VideoBackendRow("7") }).ToList();
 
     List<Row> ReceiverRows() => new()
     {
-        new Row { Left = "1", Title = Loc.T("menu_standby"), Action = () => _ = PowerAsync(5, Loc.T("msg_standby")) },
-        new Row { Left = "2", Title = Loc.T("menu_wake"), Action = () => _ = PowerAsync(4, Loc.T("msg_waking")) },
-        new Row { Left = "3", Title = Loc.T("menu_restart_gui"), Action = () => _ = PowerAsync(3, Loc.T("msg_restarting")) },
-        new Row { Left = "4", Title = Loc.T("menu_receiver_info"), Right = "›", Action = () => PushMenu("menu_receiver_info", InfoRows) },
-        new Row { Left = "5", Title = Loc.T("menu_connection"), Action = () => { CloseMenu(); RequestConnectionDialog(); } },
+        new Row { Title = Loc.T("menu_standby"), Action = () => _ = PowerAsync(5, Loc.T("msg_standby")) },
+        new Row { Title = Loc.T("menu_wake"), Action = () => _ = PowerAsync(4, Loc.T("msg_waking")) },
+        new Row { Title = Loc.T("menu_restart_gui"), Action = () => _ = PowerAsync(3, Loc.T("msg_restarting")) },
+        new Row { Title = Loc.T("menu_receiver_info"), Right = "›", Action = () => PushMenu("menu_receiver_info", InfoRows) },
+        new Row { Title = Loc.T("menu_connection"), Action = () => { CloseMenu(); RequestConnectionDialog(); } },
     };
 
     async Task PowerAsync(int newState, string message)

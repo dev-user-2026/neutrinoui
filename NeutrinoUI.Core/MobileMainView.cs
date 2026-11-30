@@ -174,7 +174,7 @@ public sealed class MobileMainView : UserControl
             Focus();
             if (result != null) await _vm.ApplySettingsAsync(result);
         };
-        _dialogScroll.Content = view;
+        _dialogScroll.Content = MobileDialogs.BuildWindowFrame("Enigma2-Receiver (OpenWebif)", view, () => view.RaiseCancel());
         _vm.ModalDialogOpen = true;
         _dialogHost.IsVisible = true;
     }

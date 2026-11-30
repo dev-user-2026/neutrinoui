@@ -33,12 +33,7 @@ public sealed partial class MainViewModel
             return;
         }
 
-        if (TryDigit(k, out var d))
-        {
-            // „0“ allein (keine Zifferneingabe aktiv): zwischen den beiden letzten Sendern umschalten
-            if (d == 0 && NumberBuffer.Length == 0 && !NumberPadVisible) { ToggleLastChannel(); return; }
-
-            AddDigit(d);                   // per Tastatur: nach kurzer Pause automatisch übernehmen (_numTimer)
+        AddDigit(d);                   // per Tastatur: nach kurzer Pause automatisch übernehmen (_numTimer)
             _numTimer.Stop();
             _numTimer.Start();
             return;
@@ -121,11 +116,7 @@ public sealed partial class MainViewModel
 
     void KeyMenu(Key k)
     {
-        if (TryDigit(k, out var d))
-        {
-            var row = MenuPager.Find(r => r.Left == d.ToString());
-            if (row != null) { MenuPager.SelectRow(row); row.Action?.Invoke(); }
-            return;
+        return;
         }
 
         switch (k)
