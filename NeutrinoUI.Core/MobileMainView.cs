@@ -95,6 +95,17 @@ public sealed class MobileMainView : UserControl
         root.Children.Add(_dialogHost);
         Content = root;
 
+        _vm.AddLanguageRequested += async () =>
+        {
+            _vm.ModalDialogOpen = true;
+            try
+            {
+                var lang = await LanguageAddDialog.ShowAsync(this);
+                if (lang != null) { _vm.Settings.Language = lang.Iso2; _vm.Settings.Save(); Loc.SetLanguage(lang.Iso2); }
+            }
+            catch (Exception ex) { AppLog.Write(ex); }
+            finally { _vm.ModalDialogOpen = false; Focus(); _vm.ReopenMainMenu(); }
+        };
         _vm.ConnectionDialogRequested += ShowConnectionDialog;
 
         // Eingabegerät erkennen: Maus (z. B. Android-PC) = Hover wie am Desktop, Finger/Stift = Schaltflächen immer sichtbar

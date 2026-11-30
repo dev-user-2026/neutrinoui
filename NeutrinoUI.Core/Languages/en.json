@@ -151,5 +151,10 @@
   "fav_move_mode": "Move Mode",
   "fav_move_tip": "Reorder favorites",
   "menu_chanlist_timeout": "Hide Channel List",
-  "opt_off_never": "Off"
+  "opt_off_never": "Off",
+  "menu_add_language": "Add Language",
+  "dlg_add_lang_title": "Add Language",
+  "wm_search_lang": "Search language (name or ISO) …",
+  "btn_download_lang": "Download & Activate",
+  "msg_translating": "Translating texts ({0}/{1}) …"
 }

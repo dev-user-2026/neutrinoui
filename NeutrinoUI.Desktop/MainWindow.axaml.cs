@@ -23,6 +23,23 @@ public partial class MainWindow : Window
         DataContext = _vm;
 
         _vm.ExitRequested += () => Close();
+        _vm.AddLanguageRequested += async () =>
+        {
+            _vm.ModalDialogOpen = true;
+            _overlay?.Hide();
+            try
+            {
+                var lang = await LanguageAddDialog.ShowAsync(this);
+                if (lang != null) { _vm.Settings.Language = lang.Iso2; _vm.Settings.Save(); Loc.SetLanguage(lang.Iso2); }
+            }
+            finally
+            {
+                _vm.ModalDialogOpen = false;
+                Activate();
+                if (_overlay != null) { _overlay.Show(this); SyncOverlay(true); _overlay.Activate(); }
+                _vm.ReopenMainMenu();
+            }
+        };
         _vm.ConnectionDialogRequested += async settings =>
         {
             // Overlay ausblenden, sonst könnte es den modalen Dialog verdecken

@@ -198,6 +198,7 @@ public sealed partial class MainViewModel
             Raise(nameof(SortText));
         }),
         LanguageRow("6"),
+        new Row { Left = "8", Title = Loc.T("menu_add_language"), Right = "›", Action = () => { SaveMenuSelection(); CloseMenu(); AddLanguageRequested?.Invoke(); } },
     }.Concat(OperatingSystem.IsAndroid() ? new[] { AudioOutputRow("7") } : new[] { VideoBackendRow("7") }).ToList();
 
     List<Row> ReceiverRows() => new()

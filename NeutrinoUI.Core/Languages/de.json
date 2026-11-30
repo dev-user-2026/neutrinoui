@@ -151,5 +151,10 @@
   "fav_move_mode": "Verschiebemodus",
   "fav_move_tip": "Favoriten umsortieren",
   "menu_chanlist_timeout": "Kanalliste ausblenden",
-  "opt_off_never": "Aus"
+  "opt_off_never": "Aus",
+  "menu_add_language": "Sprache hinzufügen",
+  "dlg_add_lang_title": "Sprache hinzufügen",
+  "wm_search_lang": "Sprache suchen (Name oder ISO) …",
+  "btn_download_lang": "Herunterladen & Aktivieren",
+  "msg_translating": "Übersetze Texte ({0}/{1}) …"
 }

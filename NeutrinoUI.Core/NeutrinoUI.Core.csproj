@@ -23,4 +23,7 @@
     <!-- LibVLC-Wrapper ohne Avalonia-View (die View gibt es nur für Desktop; Android nutzt SoftwareVideoView) -->
     <PackageReference Include="LibVLCSharp" Version="3.9.2" />
   </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\Flags\*.png" />
+  </ItemGroup>
 </Project>
