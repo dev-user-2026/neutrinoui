@@ -193,7 +193,7 @@ public partial class MainWindow : Window
         if (e.Key == Key.F11)
             ToggleFullscreen();
         else
-            _vm.OnKey(e.Key);
+            _vm.OnKey(e.Key, e.KeyModifiers);
         e.Handled = true;
     }
 }

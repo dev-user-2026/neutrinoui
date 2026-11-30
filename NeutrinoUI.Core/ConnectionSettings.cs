@@ -16,6 +16,7 @@ public sealed class ConnectionSettings
     public bool UsePlaylist { get; set; } = true;      // Stream-URL aus /web/stream.m3u des Web-Interfaces
     public int StreamPort { get; set; } = 8001;        // Fallback, wenn die Playlist nicht geladen werden kann
     public bool ZapReceiver { get; set; }              // Receiver beim Umschalten mitschalten
+    public List<string> Favorites { get; set; } = new();
     public Dictionary<string, string> BouquetLast { get; set; } = new();   // Bouquet-Referenz → zuletzt gewählter Sender darin
     public string VideoBackend { get; set; } = "";       // "" = LibVLC, "mpv" = libmpv (Prototyp, nur Desktop)
     public string AudioOutput { get; set; } = "";        // nur Android: LibVLC-Audioausgabe ("", "opensles", "audiotrack"); leer = Standard

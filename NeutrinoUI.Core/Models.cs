@@ -60,7 +60,7 @@ public sealed class Row : ViewModelBase
 {
     string _left = "", _title = "", _right = "";
     double _progress;
-    bool _showProgress, _selected, _hovered, _isPlaying;
+    bool _showProgress, _selected, _hovered, _showStar, _isFavorite, _isPlaying, _isGrabbed;
 
     public string Left { get => _left; set => Set(ref _left, value); }
     public string Title { get => _title; set => Set(ref _title, value); }
@@ -69,6 +69,10 @@ public sealed class Row : ViewModelBase
     public bool ShowProgress { get => _showProgress; set => Set(ref _showProgress, value); }
     public bool IsSelected { get => _selected; set => Set(ref _selected, value); }
     public bool IsPlaying { get => _isPlaying; set => Set(ref _isPlaying, value); }
+    public bool ShowStar { get => _showStar; set => Set(ref _showStar, value); }
+    public bool IsGrabbed { get => _isGrabbed; set => Set(ref _isGrabbed, value); }
+    public bool IsFavorite { get => _isFavorite; set { if (Set(ref _isFavorite, value)) Raise(nameof(StarBrush)); } }
+    public Avalonia.Media.IBrush StarBrush => _isFavorite ? Avalonia.Media.Brushes.Gold : new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#FF9AA8C7"));
 
     /// <summary>Hover-Markierung (bleibt stehen, solange der Hover-Sender gilt – auch wenn die Maus im EPG-Fenster ist).</summary>
     public bool IsHovered { get => _hovered; set => Set(ref _hovered, value); }

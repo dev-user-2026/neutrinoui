@@ -37,7 +37,8 @@ public sealed partial class MainViewModel
         private set
         {
             if (value == UiMode.Tv || value == UiMode.Menu) AllMode = false;
-            if (value != UiMode.ChannelList) _pickerActive = false;   // Bouquetliste gehört zur Kanalliste
+            if (value != UiMode.ChannelList) _pickerActive = false;
+            if (value != UiMode.ChannelList) { _favMoveMode = false; _favGrabbed = false; }   // Bouquetliste gehört zur Kanalliste
             ClearHover();
             if (value != UiMode.Tv)
             {
@@ -49,6 +50,7 @@ public sealed partial class MainViewModel
             foreach (var n in new[] { nameof(ChannelListVisible), nameof(MenuVisible), nameof(EpgVisible),
                                       nameof(HintVisible), nameof(ListDescription) })
                 Raise(n);
+            RaiseFavMoveProps();
         }
     }
 
@@ -226,7 +228,7 @@ public sealed partial class MainViewModel
     public string RemainingText => NowEvent is { } n
         ? $"+{Math.Max(0, (int)Math.Ceiling((n.End - DateTime.Now).TotalMinutes))} min" : "";
 
-    public string BouquetName => _pickerActive ? Loc.T("bouquet_picker_title") : _allMode ? Loc.T("bouquet_all") : _bouquets.Count > 0 ? _bouquets[_bouquet].Name : "–";
+    public string BouquetName => _favMoveMode ? Loc.T("fav_move_mode") : _pickerActive ? Loc.T("bouquet_picker_title") : _allMode ? Loc.T("bouquet_all") : _bouquets.Count > 0 ? _bouquets[_bouquet].Name : "–";
     public string SortText => ViewingAll ? "A–Z" : _sortByName ? Loc.T("opt_name") : Loc.T("opt_number");
     public string EpgChannelName => _epgChannel == null ? ""
         : _epgChannel.Number > 0 ? $"{_epgChannel.Number}  {_epgChannel.Name}" : _epgChannel.Name;
@@ -253,5 +255,6 @@ public sealed partial class MainViewModel
     void RefreshInfo()
     {
         foreach (var n in InfoProps) Raise(n);
+            RaiseFavMoveProps();
     }
 }

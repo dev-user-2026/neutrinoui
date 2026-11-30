@@ -25,6 +25,7 @@ public sealed partial class MainViewModel
     /// <summary>Sprachwechsel: alle Anzeigetexte neu lesen und ein offenes Menü neu aufbauen.</summary>
     void OnLanguageChanged()
     {
+        SyncFavoritesBouquet();
         Raise(string.Empty);                       // alle gebundenen Texte neu abfragen
         if (_menu.Count == 0) return;
 

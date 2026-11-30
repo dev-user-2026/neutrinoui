@@ -259,6 +259,12 @@ public partial class OverlayView : UserControl
     }
 
     /// <summary>Farbtasten-Buttons in der Fußzeile der Kanalliste (Tag = 1…4).</summary>
+        void OnToggleFavMoveMode(object? sender, RoutedEventArgs e) { e.Handled = true; _vm.ToggleFavMoveMode(); }
+    void OnToggleFavorite(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is Control { DataContext: Row row }) _vm.ToggleFavorite(row);
+    }
     void OnColorKey(object? sender, RoutedEventArgs e)
     {
         if (sender is Button { Tag: string tag } && int.TryParse(tag, out var n))
@@ -378,7 +384,7 @@ public partial class OverlayView : UserControl
         if (e.Source is not Visual source) return;
 
         // Klick auf den Kopf der Kanalliste (nicht auf seine Buttons): Bouquetliste ein-/ausblenden
-        if (_vm.Mode == UiMode.ChannelList && source.GetSelfAndVisualAncestors().Any(a => a is Control hc && hc.Classes.Contains("listheader")))
+        if (_vm.Mode == UiMode.ChannelList && !_vm.FavMoveMode && source.GetSelfAndVisualAncestors().Any(a => a is Control hc && hc.Classes.Contains("listheader")))
         {
             if (e.ClickCount < 2) _vm.ToggleBouquetPicker();
             e.Handled = true;

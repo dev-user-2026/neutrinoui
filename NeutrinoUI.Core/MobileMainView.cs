@@ -106,7 +106,7 @@ public sealed class MobileMainView : UserControl
         KeyDown += (_, e) =>
         {
             if (_dialogHost.IsVisible || e.Source is TextBox) return;
-            _vm.OnKey(e.Key);
+            _vm.OnKey(e.Key, e.KeyModifiers);
             e.Handled = true;
         };
 

@@ -85,7 +85,8 @@ public sealed partial class MainViewModel
         {
             case UiMode.ChannelList:
                 if (row.Tag is int bouquetIndex) { ChannelPager.SelectRow(row); ChooseBouquet(bouquetIndex); break; }   // Bouquetliste
-                if (row.Tag is EpgEvent) { EventPager.SelectRow(row); break; }   // Sendung im Langen EPG anzeigen
+                if (row.Tag is EpgEvent) { EventPager.SelectRow(row); break; }
+                if (_favMoveMode) { if (!_favGrabbed) ChannelPager.SelectRow(row); ToggleFavGrab(); break; }   // Sendung im Langen EPG anzeigen
                 ChannelPager.SelectRow(row);
                 ActivateChannelSelection();
                 break;
@@ -330,7 +331,7 @@ public sealed partial class MainViewModel
     public void ColorKey(int n)
     {
         if (Mode != UiMode.ChannelList) return;
-        if (_pickerActive && n != 5) return;          // in der Bouquetliste nur F5
+        if (_favMoveMode || (_pickerActive && n != 5)) return;          // in der Bouquetliste nur F5
         switch (n)
         {
             case 5: ToggleBouquetPicker(); break;     // F5: Bouquetliste
@@ -356,7 +357,7 @@ public sealed partial class MainViewModel
     /// <summary>Pfeil-Buttons im Titel der Kanalliste.</summary>
     public void ChangeBouquetBy(int delta)
     {
-        if (Mode == UiMode.ChannelList) _ = ChangeBouquetAsync(delta);
+        if (Mode == UiMode.ChannelList && !_favMoveMode) _ = ChangeBouquetAsync(delta);
     }
 
     void ActivateChannelSelection()

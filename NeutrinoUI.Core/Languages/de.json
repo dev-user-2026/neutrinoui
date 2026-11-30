@@ -146,5 +146,8 @@
   "bouquet_picker_title": "Bouquets",
   "msg_no_previous": "Kein vorheriger Sender",
   "msg_receiver_standby": "Receiver im Standby – Sender wird nur in der App umgeschaltet (Menü → Receiver → Aufwecken)",
-  "menu_version": "Version"
+  "menu_version": "Version",
+  "fav_bouquet": "Favoriten",
+  "fav_move_mode": "Verschiebemodus",
+  "fav_move_tip": "Favoriten umsortieren"
 }

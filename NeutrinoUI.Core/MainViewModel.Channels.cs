@@ -22,6 +22,7 @@ public sealed partial class MainViewModel
             foreach (var (key, list) in cache.Services)
                 _services[key] = list.Select(c => new Channel { Number = c.Number, Name = c.Name, Ref = c.Ref, BouquetRef = c.BouquetRef }).ToList();
             _cacheSavedAt = cache.SavedAt;
+            SyncFavoritesBouquet();
             return;
         }
 
@@ -36,6 +37,7 @@ public sealed partial class MainViewModel
 
         _cacheSavedAt = DateTime.Now;
         ChannelCache.Save(_settings, _bouquets, _services, _cacheSavedAt.Value);
+        SyncFavoritesBouquet();
     }
 
     /// <summary>Menü „Senderlisten neu laden“ / F2 in der Kanalliste: Listen vom Receiver holen und die lokale Kopie ersetzen.</summary>

@@ -146,5 +146,8 @@
   "bouquet_picker_title": "Bouquets",
   "msg_no_previous": "No previous channel",
   "msg_receiver_standby": "Receiver is in standby – switching only in the app (menu → Receiver → Wake up)",
-  "menu_version": "Version"
+  "menu_version": "Version",
+  "fav_bouquet": "Favorites",
+  "fav_move_mode": "Move Mode",
+  "fav_move_tip": "Reorder favorites"
 }

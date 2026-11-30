@@ -6,12 +6,12 @@ public sealed partial class MainViewModel
 {
     // ───────────── Tastatur ─────────────
 
-    public void OnKey(Key key)
+    public void OnKey(Key key, KeyModifiers modifiers = KeyModifiers.None)
     {
         switch (Mode)
         {
             case UiMode.Tv: KeyTv(key); break;
-            case UiMode.ChannelList: KeyList(key); break;
+            case UiMode.ChannelList: KeyList(key, modifiers.HasFlag(KeyModifiers.Control)); break;
             case UiMode.Menu: KeyMenu(key); break;
             case UiMode.Epg: KeyEpg(key); break;
         }
@@ -65,19 +65,35 @@ public sealed partial class MainViewModel
         }
     }
 
-    void KeyList(Key k)
+        void KeyList(Key k, bool ctrl)
     {
         ClearHover();
         if (_pickerActive) { KeyPicker(k); return; }
+        bool inFav = IsFavoritesBouquet;
+        if (_favMoveMode)
+        {
+            int pg = Math.Max(1, ChannelPager.Visible.Count);
+            switch (k)
+            {
+                case Key.Up: if (_favGrabbed) MoveFavoriteStep(-1); else ChannelPager.Move(-1); return;
+                case Key.Down: if (_favGrabbed) MoveFavoriteStep(+1); else ChannelPager.Move(+1); return;
+                case Key.PageUp: if (_favGrabbed) MoveFavoriteStep(-pg); else ChannelPager.MovePage(-1); return;
+                case Key.PageDown: if (_favGrabbed) MoveFavoriteStep(+pg); else ChannelPager.MovePage(+1); return;
+                case Key.Enter: ToggleFavGrab(); return;
+                case Key.Escape: ToggleFavMoveMode(); return;
+                default: return;
+            }
+        }
         switch (k)
         {
             case Key.F5: ToggleBouquetPicker(); break;
-            case Key.Up: ChannelPager.Move(-1); break;
-            case Key.Down: ChannelPager.Move(1); break;
+            case Key.Up: if (ctrl && inFav) MoveFavorite(-1); else ChannelPager.Move(-1); break;
+            case Key.Down: if (ctrl && inFav) MoveFavorite(+1); else ChannelPager.Move(1); break;
             case Key.PageUp: ChannelPager.MovePage(-1); break;
             case Key.PageDown: ChannelPager.MovePage(1); break;
             case Key.Left: _ = ChangeBouquetAsync(-1); break;
             case Key.Right: _ = ChangeBouquetAsync(1); break;
+            case Key.F: if (ChannelPager.Selected is { } frow) ToggleFavorite(frow); break;
             case Key.F1: ColorKey(1); break;
             case Key.F2: ColorKey(2); break;
             case Key.F3: ColorKey(3); break;

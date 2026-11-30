@@ -177,6 +177,7 @@ public sealed partial class MainViewModel
             BuildListRows(list, select, fallback);
             Raise(nameof(BouquetName));
             Raise(nameof(SortText));
+            RaiseFavMoveProps();
 
             if (refreshEpg)
             {
@@ -205,6 +206,8 @@ public sealed partial class MainViewModel
                 Left = c.Number.ToString(),
                 Title = ListTitle(c),
                 IsPlaying = IsCurrent(c),
+                ShowStar = true,
+                IsFavorite = IsFavorite(c),
                 Right = e?.Title ?? "",
                 Progress = e?.ProgressAt(now) ?? 0,
                 ShowProgress = true,
@@ -231,6 +234,7 @@ public sealed partial class MainViewModel
             _settings.Save();
         }
         Raise(nameof(BouquetName)); Raise(nameof(SortText));
+            RaiseFavMoveProps();
         await ReloadListAsync(Current, 0, refreshEpg: true);   // laufender Sender markiert, falls im Bouquet
     }
 
