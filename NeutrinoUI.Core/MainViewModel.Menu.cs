@@ -41,7 +41,7 @@ public sealed partial class MainViewModel
         MenuPager.Load(top.Rows, index);
     }
 
-    void MenuBack()
+    public void MenuBack()
     {
         if (_menu.Count <= 1) { CloseMenu(); return; }
         _menu.Pop();
@@ -50,7 +50,7 @@ public sealed partial class MainViewModel
         MenuPager.Load(top.Rows, top.Index);
     }
 
-    void CloseMenu()
+    public void CloseMenu()
     {
         _menu.Clear();
         Mode = UiMode.Tv;

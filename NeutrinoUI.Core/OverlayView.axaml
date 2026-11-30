@@ -346,23 +346,23 @@
       <Border IsVisible="{Binding MenuVisible}" Classes="panel" Background="{Binding PanelBrush}" Width="540"
               HorizontalAlignment="Left" VerticalAlignment="Center" Margin="90,0,0,0">
         <StackPanel>
-          <Border Classes="header" Background="{Binding HeaderBrush}">
-            <TextBlock Text="{Binding MenuTitle}" FontSize="24" FontWeight="SemiBold"/>
+          <Border Classes="header" Background="{Binding HeaderBrush}" Padding="8,8">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Button Grid.Column="0" Classes="nav" Focusable="False" IsTabStop="False" Width="42" Height="38" Padding="0" Background="Transparent" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnMenuBack" ToolTip.Tip="{local:T hint_back}">
+                <Viewbox Width="18" Height="18"><Path Data="M20,11H7.83L13.42,5.41L12,4L4,12L12,20L13.41,18.59L7.83,13H20V11Z" Fill="White" Stretch="Uniform"/></Viewbox>
+              </Button>
+              <TextBlock Grid.Column="1" Text="{Binding MenuTitle}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0"/>
+              <Button Grid.Column="2" Classes="nav" Focusable="False" IsTabStop="False" Width="42" Height="38" Padding="0" Background="Transparent" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnMenuClose" ToolTip.Tip="{local:T hint_close}">
+                <Viewbox Width="16" Height="16"><Path Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" Fill="White" Stretch="Uniform"/></Viewbox>
+              </Button>
+            </Grid>
           </Border>
           <Grid ColumnDefinitions="*,Auto">
-                <ItemsControl ItemsSource="{Binding MenuPager.Visible}" ItemTemplate="{StaticResource RowTemplate}" Margin="10,8,0,8"/>
-                <ScrollBar Grid.Column="1" Orientation="Vertical" Margin="0,6,4,6"
-                           Maximum="{Binding MenuPager.ScrollMax}" ViewportSize="{Binding MenuPager.ScrollViewport}"
-                           Value="{Binding MenuPager.ScrollValue, Mode=TwoWay}" IsVisible="{Binding MenuPager.ScrollVisible}"/>
-              </Grid>
-          <Border Classes="footer" Background="{Binding HeaderBrush}">
-            <WrapPanel VerticalAlignment="Center">
-            <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="Enter" Click="OnKeyButton"><TextBlock Text="Enter OK" FontSize="13"/></Button>
-            <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="Escape" Click="OnKeyButton"><TextBlock Text="{local:T hint_back}" FontSize="13"/></Button>
-            <Button Classes="colorkey" Focusable="False" IsTabStop="False" Tag="M" Click="OnKeyButton"><TextBlock Text="{local:T hint_close}" FontSize="13"/></Button>
-            <TextBlock Text="{local:T hint_direct}" FontSize="13" Foreground="#FF9DB7E0" VerticalAlignment="Center"/>
-          </WrapPanel>
-          </Border>
+            <ItemsControl ItemsSource="{Binding MenuPager.Visible}" ItemTemplate="{StaticResource RowTemplate}" Margin="10,8,0,10"/>
+            <ScrollBar Grid.Column="1" Orientation="Vertical" Margin="0,6,4,6"
+                       Maximum="{Binding MenuPager.ScrollMax}" ViewportSize="{Binding MenuPager.ScrollViewport}"
+                       Value="{Binding MenuPager.ScrollValue, Mode=TwoWay}" IsVisible="{Binding MenuPager.ScrollVisible}"/>
+          </Grid>
         </StackPanel>
       </Border>
   </Grid>
