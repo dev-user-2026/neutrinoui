@@ -307,6 +307,7 @@ public partial class OverlayView : UserControl
     /// <summary>Mittlere Maustaste bzw. Scrollrad-Klick: Menü (nur im TV-Bild, siehe ViewModel.ToggleMenu).</summary>
     void OnMiddlePressed(object? sender, PointerPressedEventArgs e)
     {
+        if (_vm.ModalDialogOpen) { e.Handled = true; return; }
         if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.MiddleButtonPressed) return;
 
         _clickTimer.Stop();
@@ -352,6 +353,7 @@ public partial class OverlayView : UserControl
     /// <summary>Linksklick auf eine Listenzeile (Border mit Klasse "row" und Row als DataContext).</summary>
     void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        if (_vm.ModalDialogOpen) { e.Handled = true; return; }
         _vm.NotifyMouseActivity();
         var props = e.GetCurrentPoint(this).Properties;
 

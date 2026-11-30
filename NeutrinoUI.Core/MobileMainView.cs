@@ -157,12 +157,14 @@ public sealed class MobileMainView : UserControl
         var view = new ConnectionView(settings);
         view.Finished += async result =>
         {
+            _vm.ModalDialogOpen = false;
             _dialogHost.IsVisible = false;
             _dialogScroll.Content = null;
             Focus();
             if (result != null) await _vm.ApplySettingsAsync(result);
         };
         _dialogScroll.Content = view;
+        _vm.ModalDialogOpen = true;
         _dialogHost.IsVisible = true;
     }
 

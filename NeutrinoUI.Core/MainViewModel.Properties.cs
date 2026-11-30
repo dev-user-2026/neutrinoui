@@ -37,6 +37,7 @@ public sealed partial class MainViewModel
         get => _channelFilter;
         set { if (Set(ref _channelFilter, value ?? "")) { Raise(nameof(BouquetName)); _ = ReloadListAsync(null, 0, false); } }
     }
+    public bool ModalDialogOpen { get; set; }
     public UiMode Mode
     {
         get => _mode;

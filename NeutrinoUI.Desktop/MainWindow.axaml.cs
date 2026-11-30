@@ -26,9 +26,11 @@ public partial class MainWindow : Window
         _vm.ConnectionDialogRequested += async settings =>
         {
             // Overlay ausblenden, sonst könnte es den modalen Dialog verdecken
+            _vm.ModalDialogOpen = true;
             _overlay?.Hide();
             var dialog = new ConnectionDialog(settings);
             var result = await dialog.ShowDialog<ConnectionSettings?>(this);
+            _vm.ModalDialogOpen = false;
             if (_overlay != null)
             {
                 _overlay.Show(this);
@@ -44,6 +46,7 @@ public partial class MainWindow : Window
         // Rechtsklick = Info/EPG, Mittelklick = Menü (jeweils im TV-Bild)
         PointerPressed += (_, e) =>
         {
+            if (_vm.ModalDialogOpen || e.Source is TextBox) return;
             _vm.NotifyMouseActivity();
             var kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
 
@@ -190,6 +193,13 @@ public partial class MainWindow : Window
 
     void OnKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.Key == Key.F12)
+        {
+            SnapshotHelper.SaveSnapshot(RootGrid, _overlay is { IsVisible: true, Content: Visual v } ? v : null);
+            e.Handled = true;
+            return;
+        }
+        if (_vm.ModalDialogOpen || e.Source is TextBox) return;
         if (e.Key == Key.F11)
             ToggleFullscreen();
         else

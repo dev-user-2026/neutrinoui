@@ -56,6 +56,16 @@ public sealed partial class MainViewModel
         Mode = UiMode.Tv;
     }
 
+    int _savedMenuIndex;
+    public void SaveMenuSelection() => _savedMenuIndex = MenuPager.Index;
+    public void ReopenMainMenu()
+    {
+        if (Mode != UiMode.Menu) ToggleMenu();
+        if (_savedMenuIndex >= 0 && _savedMenuIndex < MenuPager.AllRows.Count)
+            MenuPager.Move(_savedMenuIndex - MenuPager.Index);
+    }
+
+
     List<Row> MainRows() => new()
     {
         new Row { Left = "1", Title = Loc.T("menu_tv"), Action = CloseMenu },
