@@ -311,7 +311,7 @@ public partial class OverlayView : UserControl
     {
         if (_vm.ModalDialogOpen) { e.Handled = true; return; }
         if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.MiddleButtonPressed) return;
-
+        if (_vm.Mode != UiMode.Tv) { e.Handled = true; return; }
         _clickTimer.Stop();
         _vm.ToggleMenu();
         e.Handled = true;
@@ -433,10 +433,9 @@ public partial class OverlayView : UserControl
             return;
         }
 
-        // Klick neben die offene Liste / das Menü: schließen
+        // Klick ins TV-Bild bei geöffnetem Menü/Liste/EPG ignorieren (wie in StalkerUI)
         if (_vm.Mode != UiMode.Tv)
         {
-            _vm.CloseCurrentView();
             e.Handled = true;
             return;
         }
