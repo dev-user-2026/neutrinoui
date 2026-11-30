@@ -13,14 +13,28 @@ public static class MobileDialogs
         var titleText = new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
         var backBtn = new Button
         {
-            Focusable = false, IsTabStop = false, Width = 46, Height = 46, Padding = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.White,
-            HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalContentAlignment.Center,
+            Focusable = false,
+            IsTabStop = false,
+            Width = 46,
+            Height = 46,
+            Padding = new Thickness(0),
+            Background = Brushes.Transparent,
+            Foreground = Brushes.White,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
             Content = new Viewbox { Width = 18, Height = 18, Child = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse("M20,11H7.83L13.42,5.41L12,4L4,12L12,20L13.41,18.59L7.83,13H20V11Z"), Fill = Brushes.White, Stretch = Stretch.Uniform } }
         };
         var closeBtn = new Button
         {
-            Focusable = false, IsTabStop = false, Width = 46, Height = 46, Padding = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.White,
-            HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalContentAlignment.Center,
+            Focusable = false,
+            IsTabStop = false,
+            Width = 46,
+            Height = 46,
+            Padding = new Thickness(0),
+            Background = Brushes.Transparent,
+            Foreground = Brushes.White,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
             Content = new Viewbox { Width = 16, Height = 16, Child = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse("M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"), Fill = Brushes.White, Stretch = Stretch.Uniform } }
         };
         Action onClose = () => { if (canClose == null || canClose()) close(); };

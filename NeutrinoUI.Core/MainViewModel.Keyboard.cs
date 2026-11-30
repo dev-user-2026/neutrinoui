@@ -4,8 +4,6 @@ namespace NeutrinoUI;
 
 public sealed partial class MainViewModel
 {
-    // ───────────── Tastatur ─────────────
-
     public void OnKey(Key key, KeyModifiers modifiers = KeyModifiers.None)
     {
         switch (Mode)
@@ -27,18 +25,12 @@ public sealed partial class MainViewModel
 
     void KeyTv(Key k)
     {
-        if (_api == null && k is not (Key.M or Key.Tab or Key.Escape))
+        if (_api == null && k is not (Key.M or Key.Tab or Key.Escape)) { Notify(Loc.T("msg_not_connected_menu")); return; }
+        if (TryDigit(k, out var d))
         {
-            Notify(Loc.T("msg_not_connected_menu"));
-            return;
+            if (d == 0 && NumberBuffer.Length == 0 && !NumberPadVisible) { ToggleLastChannel(); return; }
+            AddDigit(d); _numTimer.Stop(); _numTimer.Start(); return;
         }
-
-        AddDigit(d);                   // per Tastatur: nach kurzer Pause automatisch übernehmen (_numTimer)
-            _numTimer.Stop();
-            _numTimer.Start();
-            return;
-        }
-
         switch (k)
         {
             case Key.Up: _ = ZapAsync(+1); break;
@@ -46,29 +38,20 @@ public sealed partial class MainViewModel
             case Key.Right: case Key.Add: case Key.OemPlus: ChangeVolume(+2); break;
             case Key.Left: case Key.Subtract: case Key.OemMinus: ChangeVolume(-2); break;
             case Key.Space: _ = MuteAsync(); break;
-            case Key.Enter:
-                if (NumberPadVisible) { _numTimer.Stop(); CommitNumber(); }
-                else OpenChannelListSmart();
-                break;
+            case Key.Enter: if (NumberPadVisible) { _numTimer.Stop(); CommitNumber(); } else OpenChannelListSmart(); break;
             case Key.M: case Key.Tab: OpenMainMenu(); break;
             case Key.E: if (Current != null) OpenEpg(Current, UiMode.Tv); break;
             case Key.I: ToggleInfoBar(); break;
-            case Key.Back:
-                if (NumberPadVisible) BackspaceDigit();
-                else ToggleLastChannel();
-                break;
-            case Key.Escape:
-                if (NumberPadVisible) NumberPadCancel();
-                else ExitRequested?.Invoke();
-                break;
+            case Key.Back: if (NumberPadVisible) BackspaceDigit(); else ToggleLastChannel(); break;
+            case Key.Escape: if (NumberPadVisible) NumberPadCancel(); else ExitRequested?.Invoke(); break;
         }
     }
 
-        void KeyList(Key k, bool ctrl)
+    void KeyList(Key k, bool ctrl)
     {
         ClearHover();
         if (_pickerActive) { KeyPicker(k); return; }
-        if (!ctrl && !_pickerActive && !_favMoveMode)
+        if (!ctrl && !_favMoveMode)
         {
             if (k == Key.Back && _channelFilter.Length > 0) { ChannelFilter = _channelFilter[..^1]; return; }
             if (k == Key.M && _channelFilter.Length == 0) { Mode = UiMode.Tv; return; }
@@ -80,7 +63,6 @@ public sealed partial class MainViewModel
             }
             if (k == Key.Escape && _channelFilter.Length > 0) { ChannelFilter = ""; return; }
         }
-        bool inFav = IsFavoritesBouquet;
         if (_favMoveMode)
         {
             int pg = Math.Max(1, ChannelPager.Visible.Count);
@@ -98,8 +80,8 @@ public sealed partial class MainViewModel
         switch (k)
         {
             case Key.F5: ToggleBouquetPicker(); break;
-            case Key.Up: if (ctrl && inFav) MoveFavorite(-1); else ChannelPager.Move(-1); break;
-            case Key.Down: if (ctrl && inFav) MoveFavorite(+1); else ChannelPager.Move(1); break;
+            case Key.Up: if (ctrl && IsFavoritesBouquet) MoveFavorite(-1); else ChannelPager.Move(-1); break;
+            case Key.Down: if (ctrl && IsFavoritesBouquet) MoveFavorite(+1); else ChannelPager.Move(1); break;
             case Key.PageUp: ChannelPager.MovePage(-1); break;
             case Key.PageDown: ChannelPager.MovePage(1); break;
             case Key.Left: _ = ChangeBouquetAsync(-1); break;
@@ -116,27 +98,15 @@ public sealed partial class MainViewModel
 
     void KeyMenu(Key k)
     {
-        return;
-        }
-
         switch (k)
         {
             case Key.Up: MenuPager.Move(-1); break;
             case Key.Down: MenuPager.Move(1); break;
             case Key.PageUp: MenuPager.MovePage(-1); break;
             case Key.PageDown: MenuPager.MovePage(1); break;
-            case Key.Right:
-            case Key.Enter:
-                if (MenuPager.Selected is { } row) ClickRow(row);
-                break;
-            case Key.Left:
-                if (MenuPager.Selected is { LeftAction: { } la }) la();
-                else MenuBack();
-                break;
-            case Key.Escape:
-            case Key.Back:
-                MenuBack();
-                break;
+            case Key.Right: case Key.Enter: if (MenuPager.Selected is { } row) ClickRow(row); break;
+            case Key.Left: if (MenuPager.Selected is { LeftAction: { } la }) la(); else MenuBack(); break;
+            case Key.Escape: case Key.Back: MenuBack(); break;
             case Key.M: CloseMenu(); break;
         }
     }
