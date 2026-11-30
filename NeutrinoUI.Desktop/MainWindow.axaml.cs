@@ -63,7 +63,14 @@ public partial class MainWindow : Window
         PointerPressed += (_, e) =>
         {
             if (_vm.ModalDialogOpen || e.Source is TextBox) return;
-            if (_vm.Mode != UiMode.Tv) { e.Handled = true; return; }
+            if (_vm.Mode == UiMode.Menu) { e.Handled = true; return; }
+            if (_vm.Mode != UiMode.Tv)
+            {
+                if (e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed)
+                    _vm.CloseCurrentView();
+                e.Handled = true;
+                return;
+            }
             _vm.NotifyMouseActivity();
             var kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
 

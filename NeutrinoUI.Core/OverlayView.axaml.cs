@@ -432,9 +432,15 @@ public partial class OverlayView : UserControl
             return;
         }
 
-        // Klick ins TV-Bild bei geöffnetem Menü/Liste/EPG ignorieren (wie in StalkerUI)
+        // Klick ins TV-Bild nur bei geöffnetem Haupt-/Untermenü ignorieren; Kanalliste/EPG schließen
+        if (_vm.Mode == UiMode.Menu)
+        {
+            e.Handled = true;
+            return;
+        }
         if (_vm.Mode != UiMode.Tv)
         {
+            _vm.CloseCurrentView();
             e.Handled = true;
             return;
         }
