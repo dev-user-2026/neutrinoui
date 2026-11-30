@@ -78,5 +78,6 @@ public sealed class Row : ViewModelBase
     public bool IsHovered { get => _hovered; set => Set(ref _hovered, value); }
 
     public Action? Action { get; set; }
+    public Action? LeftAction { get; set; }
     public object? Tag { get; set; }
 }

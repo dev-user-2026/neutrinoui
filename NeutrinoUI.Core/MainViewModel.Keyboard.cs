@@ -58,6 +58,10 @@ public sealed partial class MainViewModel
             case Key.M: case Key.Tab: OpenMainMenu(); break;
             case Key.E: if (Current != null) OpenEpg(Current, UiMode.Tv); break;
             case Key.I: ToggleInfoBar(); break;
+            case Key.Back:
+                if (NumberPadVisible) BackspaceDigit();
+                else ToggleLastChannel();
+                break;
             case Key.Escape:
                 if (NumberPadVisible) NumberPadCancel();
                 else ExitRequested?.Invoke();
@@ -92,7 +96,7 @@ public sealed partial class MainViewModel
                 case Key.PageUp: if (_favGrabbed) MoveFavoriteStep(-pg); else ChannelPager.MovePage(-1); return;
                 case Key.PageDown: if (_favGrabbed) MoveFavoriteStep(+pg); else ChannelPager.MovePage(+1); return;
                 case Key.Enter: ToggleFavGrab(); return;
-                case Key.Escape: ToggleFavMoveMode(); return;
+                case Key.Escape: case Key.Back: ToggleFavMoveMode(); return;
                 default: return;
             }
         }
@@ -111,7 +115,7 @@ public sealed partial class MainViewModel
             case Key.F3: ColorKey(3); break;
             case Key.F4: case Key.E: ColorKey(4); break;
             case Key.Enter: ActivateChannelSelection(); break;
-            case Key.Escape: case Key.M: Mode = UiMode.Tv; break;
+            case Key.Escape: case Key.Back: case Key.M: Mode = UiMode.Tv; break;
         }
     }
 
@@ -130,8 +134,18 @@ public sealed partial class MainViewModel
             case Key.Down: MenuPager.Move(1); break;
             case Key.PageUp: MenuPager.MovePage(-1); break;
             case Key.PageDown: MenuPager.MovePage(1); break;
-            case Key.Enter: MenuPager.Selected?.Action?.Invoke(); break;
-            case Key.Escape: case Key.Left: case Key.Back: MenuBack(); break;
+            case Key.Right:
+            case Key.Enter:
+                if (MenuPager.Selected is { } row) ClickRow(row);
+                break;
+            case Key.Left:
+                if (MenuPager.Selected is { LeftAction: { } la }) la();
+                else MenuBack();
+                break;
+            case Key.Escape:
+            case Key.Back:
+                MenuBack();
+                break;
             case Key.M: CloseMenu(); break;
         }
     }
@@ -147,7 +161,7 @@ public sealed partial class MainViewModel
             case Key.PageDown: EpgPager.MovePage(1); break;
             case Key.Left: ChangeEpgChannelBy(-1); break;
             case Key.Right: ChangeEpgChannelBy(+1); break;
-            case Key.Escape: case Key.E: Mode = _epgReturn; break;
+            case Key.Escape: case Key.Back: case Key.E: Mode = _epgReturn; break;
         }
     }
 }

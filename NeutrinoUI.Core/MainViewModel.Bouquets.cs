@@ -86,7 +86,7 @@ public sealed partial class MainViewModel
             case Key.PageUp: ChannelPager.MovePage(-1); break;
             case Key.PageDown: ChannelPager.MovePage(1); break;
             case Key.Enter: if (ChannelPager.Selected?.Tag is int i) ChooseBouquet(i); break;
-            case Key.Escape: case Key.F5: case Key.M: CloseBouquetPicker(); break;
+            case Key.Escape: case Key.Back: case Key.F5: case Key.M: CloseBouquetPicker(); break;
         }
     }
 }

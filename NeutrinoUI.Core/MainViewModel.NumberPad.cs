@@ -28,7 +28,9 @@ public sealed partial class MainViewModel
         NumberPadVisible = true;
     }
 
-    public void NumberPadDigit(int d)
+        public void BackspaceDigit() { if (NumberBuffer.Length <= 1) { NumberPadCancel(); return; } NumberBuffer = NumberBuffer[..^1]; _numTimer.Stop(); _numTimer.Start(); }
+
+public void NumberPadDigit(int d)
     {
         _numTimer.Stop();              // mit der Maus bedient: nicht automatisch übernehmen
         AddDigit(d);

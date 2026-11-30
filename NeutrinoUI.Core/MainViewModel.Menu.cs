@@ -85,9 +85,10 @@ public sealed partial class MainViewModel
 
     Row Cycle(string key, string title, string[] options, int slot, Action? changed = null)
     {
-        var row = new Row { Left = key, Title = title };
+        var row = new Row { Left = key, Title = title, Tag = slot };
         void Update() => row.Right = $"‹ {options[_settingSlots[slot]]} ›";
         Update();
+        row.LeftAction = () => { _settingSlots[slot] = (_settingSlots[slot] - 1 + options.Length) % options.Length; Update(); changed?.Invoke(); };
         row.Action = () =>
         {
             _settingSlots[slot] = (_settingSlots[slot] + 1) % options.Length;
