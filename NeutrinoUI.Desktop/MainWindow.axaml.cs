@@ -23,7 +23,7 @@ public partial class MainWindow : Window
                 InitializeComponent();
         Title = $"Neutrino – Enigma2 {AppInfo.Version}";
         DataContext = _vm;
-        RestoreWindowPlacement();
+        _restoringWindow = true; RestoreWindowPlacement();
         _winSaveTimer.Tick += (_, _) => { _winSaveTimer.Stop(); SaveWindowPlacement(); };
 
         _vm.ExitRequested += () => Close();
@@ -104,16 +104,15 @@ public partial class MainWindow : Window
         Activated += (_, _) => SyncOverlay();
         RootGrid.LayoutUpdated += (_, _) => SyncOverlay();
 
-                Opened += async (_, _) =>
+                        Opened += async (_, _) =>
         {
+            RestoreWindowPlacement();
             AttachVideo();
             ShowOverlay();
             if (_vm.Settings.WindowFullScreen)
-            {
-                _restoringWindow = true;
                 WindowState = WindowState.FullScreen;
-                _restoringWindow = false;
-            }
+            _restoringWindow = false;
+            SyncOverlay(force: true);
             Focus();
             await _vm.StartAsync();
         };

@@ -110,7 +110,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _zapTimer.Tick += async (_, _) => await SendZapAsync();
         _volSendTimer.Tick += async (_, _) => await SendVolumeAsync();
         _listTimer.Tick += (_, _) => { _listTimer.Stop(); if (Mode == UiMode.ChannelList && Current != null) Mode = UiMode.Tv; };
-        var startSettings = ConnectionSettings.Load();
+        _settings = ConnectionSettings.Load(); var startSettings = _settings;
         Loc.SetLanguage(startSettings.Language);   // vor der ersten Meldung/Oberfläche
 
         IVideoPlayer? player = null;
