@@ -47,6 +47,8 @@ public sealed partial class MainViewModel
                 NumberPadVisible = false;
             }
             if (!Set(ref _mode, value)) return;
+            _listTimer.Stop();
+            if (value == UiMode.ChannelList && Current != null) ResetChannelListTimer();
             foreach (var n in new[] { nameof(ChannelListVisible), nameof(MenuVisible), nameof(EpgVisible),
                                       nameof(HintVisible), nameof(ListDescription) })
                 Raise(n);

@@ -149,5 +149,7 @@
   "menu_version": "Version",
   "fav_bouquet": "Favorites",
   "fav_move_mode": "Move Mode",
-  "fav_move_tip": "Reorder favorites"
+  "fav_move_tip": "Reorder favorites",
+  "menu_chanlist_timeout": "Hide Channel List",
+  "opt_off_never": "Off"
 }

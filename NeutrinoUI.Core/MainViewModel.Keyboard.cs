@@ -11,7 +11,7 @@ public sealed partial class MainViewModel
         switch (Mode)
         {
             case UiMode.Tv: KeyTv(key); break;
-            case UiMode.ChannelList: KeyList(key, modifiers.HasFlag(KeyModifiers.Control)); break;
+            case UiMode.ChannelList: ResetChannelListTimer(); KeyList(key, modifiers.HasFlag(KeyModifiers.Control)); break;
             case UiMode.Menu: KeyMenu(key); break;
             case UiMode.Epg: KeyEpg(key); break;
         }

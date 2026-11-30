@@ -85,6 +85,7 @@ public sealed partial class MainViewModel
         if (!IsFavoritesBouquet || _favGrabbed) return;
         FavMoveMode = !FavMoveMode;
         foreach (var r in ChannelPager.AllRows) r.IsGrabbed = false;
+        ResetChannelListTimer();
     }
 
     public void ToggleFavGrab()

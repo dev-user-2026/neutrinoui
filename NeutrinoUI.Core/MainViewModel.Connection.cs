@@ -12,6 +12,7 @@ public sealed partial class MainViewModel
         Loc.SetLanguage(_settings.Language);
         Raise(nameof(ClockVisible));
         _settingSlots[2] = Math.Clamp(_settings.Transparency, 0, PanelAlphas.Length - 1);
+        _settingSlots[3] = Math.Clamp(_settings.ChannelListTimeout, 0, _listDurations.Length - 1);
         UpdateBrushes();
         Raise(nameof(StatusText));
         if (!_settings.IsConfigured) { RequestConnectionDialog(); return; }

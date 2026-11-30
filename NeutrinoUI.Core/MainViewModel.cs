@@ -54,7 +54,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     // UI-Zustand
     readonly Stack<MenuLevel> _menu = new();
-    readonly int[] _settingSlots = { 1, 0, 1 };            // Infobar-Dauer, Sortierung
+    readonly int[] _settingSlots = { 1, 0, 1, 1 };            // Infobar-Dauer, Sortierung
+    readonly int[] _listDurations = { 10, 15, 20, 30, 0 };
     readonly int[] _infoDurations = { 3, 5, 8, 10 };
     static readonly byte[] PanelAlphas = { 0xFA, 0xCC, 0x99, 0x66 };   // 0 / 20 / 40 / 60 % transparent
     UiMode _mode, _epgReturn;
@@ -71,6 +72,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     readonly DispatcherTimer _numTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     readonly DispatcherTimer _zapTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
     readonly DispatcherTimer _volSendTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
+    readonly DispatcherTimer _listTimer = new() { Interval = TimeSpan.FromSeconds(15) };
 
     public event Action? ExitRequested;
     public event Action<ConnectionSettings>? ConnectionDialogRequested;
@@ -107,6 +109,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _numTimer.Tick += (_, _) => { _numTimer.Stop(); CommitNumber(); };
         _zapTimer.Tick += async (_, _) => await SendZapAsync();
         _volSendTimer.Tick += async (_, _) => await SendVolumeAsync();
+        _listTimer.Tick += (_, _) => { _listTimer.Stop(); if (Mode == UiMode.ChannelList && Current != null) Mode = UiMode.Tv; };
         var startSettings = ConnectionSettings.Load();
         Loc.SetLanguage(startSettings.Language);   // vor der ersten Meldung/Oberfläche
 
@@ -153,7 +156,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public void Dispose()
     {
-        foreach (var t in new[] { _tick, _infoTimer, _volTimer, _msgTimer, _numTimer, _zapTimer, _volSendTimer, _hintTimer, _detailTimer, _hoverEpgTimer, _hoverClearTimer })
+        foreach (var t in new[] { _tick, _infoTimer, _volTimer, _msgTimer, _numTimer, _zapTimer, _volSendTimer, _listTimer, _hintTimer, _detailTimer, _hoverEpgTimer, _hoverClearTimer })
             t.Stop();
         Loc.Changed -= OnLanguageChanged;
         _api?.Dispose();

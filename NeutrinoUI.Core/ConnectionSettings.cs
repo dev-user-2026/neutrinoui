@@ -23,7 +23,8 @@ public sealed class ConnectionSettings
     public string Language { get; set; } = "";         // Anzeigesprache (Code, z. B. "de"); leer = Sprache des Betriebssystems
     public bool ShowClock { get; set; } = true;        // Uhr oben rechts anzeigen
     public bool ShowRemaining { get; set; } = true;    // Restlaufzeit als 3. Zeile beim Hover über dem TV-Bild
-    public int Transparency { get; set; } = 1;         // Index der UI-Transparenz
+    public int Transparency { get; set; } = 1;
+    public int ChannelListTimeout { get; set; } = 1;         // Index der UI-Transparenz
 
     [JsonIgnore] public bool IsConfigured => !string.IsNullOrWhiteSpace(Host);
 

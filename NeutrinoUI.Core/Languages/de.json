@@ -149,5 +149,7 @@
   "menu_version": "Version",
   "fav_bouquet": "Favoriten",
   "fav_move_mode": "Verschiebemodus",
-  "fav_move_tip": "Favoriten umsortieren"
+  "fav_move_tip": "Favoriten umsortieren",
+  "menu_chanlist_timeout": "Kanalliste ausblenden",
+  "opt_off_never": "Aus"
 }

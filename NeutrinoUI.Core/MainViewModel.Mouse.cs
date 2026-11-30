@@ -273,8 +273,11 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Mausbewegung/-klick: Hinweisleiste im TV-Bild einblenden, nach Ruhe wieder ausblenden.</summary>
-    public void NotifyMouseActivity()
+        public void ResetChannelListTimer() { _listTimer.Stop(); if (_favMoveMode) return; int sec = _listDurations[_settingSlots[3]]; if (sec > 0 && Mode == UiMode.ChannelList && Current != null) { _listTimer.Interval = TimeSpan.FromSeconds(sec); _listTimer.Start(); } }
+
+public void NotifyMouseActivity()
     {
+        ResetChannelListTimer();
         if (!_hintsActive)
         {
             _hintsActive = true;

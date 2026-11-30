@@ -173,6 +173,7 @@ public sealed partial class MainViewModel
     List<Row> SettingsRows() => new List<Row>
     {
         Cycle("1", Loc.T("menu_infobar_dur"), new[] { "3 s", "5 s", "8 s", "10 s" }, 0),
+        Cycle("8", Loc.T("menu_chanlist_timeout"), new[] { "10 s", "15 s", "20 s", "30 s", Loc.T("opt_off_never") }, 3, () => { _settings.ChannelListTimeout = _settingSlots[3]; _settings.Save(); }),
         Cycle("2", Loc.T("menu_transparency"), new[] { "0 %", "20 %", "40 %", "60 %" }, 2, () =>
         {
             UpdateBrushes();
