@@ -6,7 +6,7 @@ public sealed partial class MainViewModel
 
     void OpenMainMenu()
     {
-        InfoBarVisible = false;
+        CloseInfoBar();
         _menu.Clear();
         PushMenu("menu_main", MainRows);
         Mode = UiMode.Menu;

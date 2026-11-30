@@ -143,7 +143,7 @@ public sealed partial class MainViewModel
     {
         if (_api == null || _bouquets.Count == 0) return;
 
-        InfoBarVisible = false;
+        CloseInfoBar();
         AllMode = true;                                 // eigene Liste, das Bouquet bleibt unverändert
         _detailChannel = null;
         BuildDetail(null, null);
@@ -153,7 +153,7 @@ public sealed partial class MainViewModel
 
     void OpenChannelList()
     {
-        InfoBarVisible = false;
+        CloseInfoBar();
         AllMode = false;
         SelectBouquetOf(Current);      // Liste startet im Bouquet des aktuellen Senders
         _detailChannel = null;

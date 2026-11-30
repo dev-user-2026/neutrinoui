@@ -52,6 +52,7 @@ public sealed partial class MainViewModel
             ClearHover();
             if (value != UiMode.Tv)
             {
+                CloseInfoBar();
                 _numTimer.Stop();
                 NumberBuffer = "";
                 NumberPadVisible = false;
