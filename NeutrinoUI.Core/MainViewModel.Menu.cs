@@ -68,7 +68,6 @@ public sealed partial class MainViewModel
 
     List<Row> MainRows() => new()
     {
-        new Row { Title = Loc.T("menu_tv"), Action = CloseMenu },
         new Row { Title = Loc.T("menu_settings"), Right = "›", Action = () => PushMenu("menu_settings", SettingsRows) },
         new Row { Title = Loc.T("menu_receiver"), Right = "›", Action = () => PushMenu("menu_receiver", ReceiverRows) },
         new Row { Title = Loc.T("menu_keys"), Right = "›", Action = () => PushMenu("menu_keys", KeyRows) },
