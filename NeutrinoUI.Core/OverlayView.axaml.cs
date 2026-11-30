@@ -222,7 +222,7 @@ public partial class OverlayView : UserControl
     }
 
         void OnMenuBack(object? sender, RoutedEventArgs e) { e.Handled = true; _vm.MenuBack(); }
-    void OnMenuClose(object? sender, RoutedEventArgs e) { e.Handled = true; _vm.CloseMenu(); }
+    void OnMenuClose(object? sender, RoutedEventArgs e) { e.Handled = true; _vm.MenuBack(); }
     void OnPrevBouquet(object? sender, RoutedEventArgs e) => _vm.ChangeBouquetBy(-1);
     void OnNextBouquet(object? sender, RoutedEventArgs e) => _vm.ChangeBouquetBy(+1);
     /// <summary>Klickbare Tastenanzeigen unten (Tag = Name der Taste): wirken wie ein Tastendruck.</summary>
