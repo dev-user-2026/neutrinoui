@@ -31,6 +31,12 @@ public sealed partial class MainViewModel
     public double ListHeight => Math.Max(500, Math.Round(_viewportHeight * 0.93));
     public double EpgListWidth => _isFullScreen ? 540 : 600;
     public double EpgDetailWidth => _isFullScreen ? 780 : 600;
+        string _channelFilter = "";
+    public string ChannelFilter
+    {
+        get => _channelFilter;
+        set { if (Set(ref _channelFilter, value ?? "")) { Raise(nameof(BouquetName)); _ = ReloadListAsync(null, 0, false); } }
+    }
     public UiMode Mode
     {
         get => _mode;
@@ -38,7 +44,7 @@ public sealed partial class MainViewModel
         {
             if (value == UiMode.Tv || value == UiMode.Menu) AllMode = false;
             if (value != UiMode.ChannelList) _pickerActive = false;
-            if (value != UiMode.ChannelList) { _favMoveMode = false; _favGrabbed = false; }   // Bouquetliste gehört zur Kanalliste
+            if (value != UiMode.ChannelList) { _favMoveMode = false; _favGrabbed = false; _channelFilter = ""; }   // Bouquetliste gehört zur Kanalliste
             ClearHover();
             if (value != UiMode.Tv)
             {
@@ -230,7 +236,7 @@ public sealed partial class MainViewModel
     public string RemainingText => NowEvent is { } n
         ? $"+{Math.Max(0, (int)Math.Ceiling((n.End - DateTime.Now).TotalMinutes))} min" : "";
 
-    public string BouquetName => _favMoveMode ? Loc.T("fav_move_mode") : _pickerActive ? Loc.T("bouquet_picker_title") : _allMode ? Loc.T("bouquet_all") : _bouquets.Count > 0 ? _bouquets[_bouquet].Name : "–";
+    public string BouquetName => (_favMoveMode ? Loc.T("fav_move_mode") : _pickerActive ? Loc.T("bouquet_picker_title") : _allMode ? Loc.T("bouquet_all") : _bouquets.Count > 0 ? _bouquets[_bouquet].Name : "–") + (_channelFilter.Length > 0 ? $"  [{_channelFilter}]" : "");
     public string SortText => ViewingAll ? "A–Z" : _sortByName ? Loc.T("opt_name") : Loc.T("opt_number");
     public string EpgChannelName => _epgChannel == null ? ""
         : _epgChannel.Number > 0 ? $"{_epgChannel.Number}  {_epgChannel.Name}" : _epgChannel.Name;

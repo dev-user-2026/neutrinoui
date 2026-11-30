@@ -197,6 +197,7 @@ public sealed partial class MainViewModel
     void BuildListRows(List<Channel> channels, Channel? select, int fallback, int? top = null)
     {
         var list = Sorted(channels);
+        if (_channelFilter.Length > 0) list = list.Where(c => c.Name.Contains(_channelFilter, StringComparison.OrdinalIgnoreCase)).ToList();
         var now = DateTime.Now;
         var rows = list.Select(c =>
         {
@@ -227,6 +228,7 @@ public sealed partial class MainViewModel
     async Task ChangeBouquetAsync(int delta)
     {
         if (_bouquets.Count == 0 || AllMode) return;
+        _channelFilter = "";
         _bouquet = (_bouquet + delta + _bouquets.Count) % _bouquets.Count;
         if (_bouquets[_bouquet].Ref != AllRef)
         {

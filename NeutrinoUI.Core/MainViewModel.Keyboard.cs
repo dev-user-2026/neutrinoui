@@ -69,6 +69,18 @@ public sealed partial class MainViewModel
     {
         ClearHover();
         if (_pickerActive) { KeyPicker(k); return; }
+        if (!ctrl && !_pickerActive && !_favMoveMode)
+        {
+            if (k == Key.Back && _channelFilter.Length > 0) { ChannelFilter = _channelFilter[..^1]; return; }
+            if (k == Key.M && _channelFilter.Length == 0) { Mode = UiMode.Tv; return; }
+            if (k >= Key.A && k <= Key.Z) { ChannelFilter += (char)('a' + (k - Key.A)); return; }
+            if (_channelFilter.Length > 0 && ((k >= Key.D0 && k <= Key.D9) || (k >= Key.NumPad0 && k <= Key.NumPad9) || k == Key.Space))
+            {
+                ChannelFilter += k == Key.Space ? ' ' : k <= Key.D9 ? (char)('0' + (k - Key.D0)) : (char)('0' + (k - Key.NumPad0));
+                return;
+            }
+            if (k == Key.Escape && _channelFilter.Length > 0) { ChannelFilter = ""; return; }
+        }
         bool inFav = IsFavoritesBouquet;
         if (_favMoveMode)
         {
