@@ -20,6 +20,7 @@ public static class LanguageAddDialog
             Action<bool>? setBack = null;
             var body = BuildBody(r => { busy = false; setBack?.Invoke(true); tcs.TrySetResult(r); dlg.Close(); }, b => { busy = b; setBack?.Invoke(!b); }, out var listBox);
             dlg.Content = MobileDialogs.BuildWindowFrame(Loc.T("dlg_add_lang_title"), body, () => { if (!busy) { tcs.TrySetResult(null); dlg.Close(); } }, () => !busy, cb => setBack = cb);
+            dlg.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; if (!busy) { tcs.TrySetResult(null); dlg.Close(); } } };
             dlg.Opened += (_, _) => Dispatcher.UIThread.Post(() => { listBox.Focus(); listBox.ContainerFromIndex(0)?.Focus(); }, DispatcherPriority.Input);
             dlg.Closed += (_, _) => tcs.TrySetResult(null);
             await dlg.ShowDialog(owner);

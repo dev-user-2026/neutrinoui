@@ -44,7 +44,7 @@ public static class MobileDialogs
 
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Height = 46, Background = SolidColorBrush.Parse("#FF0F172A") };
         Grid.SetColumn(backBtn, 0); Grid.SetColumn(titleText, 1); Grid.SetColumn(closeBtn, 2);
-        if (showBack) header.Children.Add(backBtn); header.Children.Add(titleText); header.Children.Add(closeBtn);
+        if (showBack) header.Children.Add(backBtn); else header.Children.Add(closeBtn); header.Children.Add(titleText);
 
         var dock = new DockPanel();
         DockPanel.SetDock(header, Dock.Top);

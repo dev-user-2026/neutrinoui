@@ -17,7 +17,7 @@ public static class DialogChrome
         if (!double.IsNaN(win.Height) && win.Height > 0) win.Height += 46;
         else win.SizeToContent = SizeToContent.Height;
 
-        win.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; if (showClose) win.Close(); } };
+        win.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; if (showClose || showBack) win.Close(); } };
 
         var backBtn = new Button
         {
@@ -40,8 +40,8 @@ public static class DialogChrome
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Height = 46, Background = SolidColorBrush.Parse("#FF0F172A") };
         header.PointerPressed += (_, e) => { if (e.GetCurrentPoint(header).Properties.IsLeftButtonPressed) win.BeginMoveDrag(e); };
         Grid.SetColumn(backBtn, 0); Grid.SetColumn(titleText, 1); Grid.SetColumn(closeBtn, 2);
-        if (showClose && showBack) header.Children.Add(backBtn);
-        if (showClose) header.Children.Add(closeBtn);
+        if (showBack) header.Children.Add(backBtn);
+        else if (showClose) header.Children.Add(closeBtn);
         header.Children.Add(titleText);
 
         var dock = new DockPanel();

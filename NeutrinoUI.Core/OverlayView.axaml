@@ -352,9 +352,6 @@
                 <Viewbox Width="18" Height="18"><Path Data="M20,11H7.83L13.42,5.41L12,4L4,12L12,20L13.41,18.59L7.83,13H20V11Z" Fill="White" Stretch="Uniform"/></Viewbox>
               </Button>
               <TextBlock Grid.Column="1" Text="{Binding MenuTitle}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0"/>
-              <Button Grid.Column="2" Classes="nav" Focusable="False" IsTabStop="False" Width="42" Height="38" Padding="0" Background="Transparent" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="OnMenuClose" ToolTip.Tip="{local:T hint_close}">
-                <Viewbox Width="16" Height="16"><Path Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" Fill="White" Stretch="Uniform"/></Viewbox>
-              </Button>
             </Grid>
           </Border>
           <Grid ColumnDefinitions="*,Auto">
