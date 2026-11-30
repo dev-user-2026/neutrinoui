@@ -36,7 +36,7 @@ public partial class MainWindow : Window
             {
                 _vm.ModalDialogOpen = false;
                 Activate();
-                if (_overlay != null) { _overlay.Show(this); SyncOverlay(true); _overlay.Activate(); }
+                if (_overlay != null) { _overlay.Show(this); SyncOverlay(true); } Activate(); Focus();
                 _vm.ReopenMainMenu();
             }
         };
@@ -48,12 +48,7 @@ public partial class MainWindow : Window
             var dialog = new ConnectionDialog(settings, fromMenu: _vm.OpenedFromMenu);
             var result = await dialog.ShowDialog<ConnectionSettings?>(this);
             _vm.ModalDialogOpen = false;
-            if (_overlay != null)
-            {
-                _overlay.Show(this);
-                SyncOverlay(force: true);
-            }
-            Focus();
+            if (_overlay != null) { _overlay.Show(this); SyncOverlay(force: true); } Activate(); Focus();
             if (result != null) await _vm.ApplySettingsAsync(result);
         };
 
@@ -192,6 +187,7 @@ public partial class MainWindow : Window
 
     void OnKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.Handled) return;
         if (e.Key == Key.F12)
         {
             SnapshotHelper.SaveSnapshot(RootGrid, _overlay is { IsVisible: true, Content: Visual v } ? v : null);
