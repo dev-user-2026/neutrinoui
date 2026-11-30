@@ -57,9 +57,12 @@ public partial class MainWindow : Window
         PointerMoved += (_, _) => _vm.NotifyMouseActivity();
         PropertyChanged += (_, e) =>
         {
+            if (e.Property == BoundsProperty && Bounds.Height > 100) _vm.ViewportHeight = Bounds.Height;
             if (e.Property == WindowStateProperty)
             {
-                _overlay?.SetFullscreen(WindowState == WindowState.FullScreen);
+                bool expanded = WindowState is WindowState.FullScreen or WindowState.Maximized;
+                _vm.IsFullScreen = expanded;
+                _overlay?.SetFullscreen(expanded);
                 Dispatcher.UIThread.Post(() => SyncOverlay(force: true), DispatcherPriority.Background);
             }
         };

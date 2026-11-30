@@ -92,6 +92,7 @@ public sealed partial class MainViewModel
             row.Progress = e?.ProgressAt(now) ?? 0;
             row.Right = e?.Title ?? "";
             row.Title = ListTitle(c);
+            row.IsPlaying = IsCurrent(c);
         }
 
         foreach (var row in EventPager.AllRows)
@@ -203,6 +204,7 @@ public sealed partial class MainViewModel
             {
                 Left = c.Number.ToString(),
                 Title = ListTitle(c),
+                IsPlaying = IsCurrent(c),
                 Right = e?.Title ?? "",
                 Progress = e?.ProgressAt(now) ?? 0,
                 ShowProgress = true,

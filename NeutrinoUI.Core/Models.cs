@@ -60,7 +60,7 @@ public sealed class Row : ViewModelBase
 {
     string _left = "", _title = "", _right = "";
     double _progress;
-    bool _showProgress, _selected, _hovered;
+    bool _showProgress, _selected, _hovered, _isPlaying;
 
     public string Left { get => _left; set => Set(ref _left, value); }
     public string Title { get => _title; set => Set(ref _title, value); }
@@ -68,6 +68,7 @@ public sealed class Row : ViewModelBase
     public double Progress { get => _progress; set => Set(ref _progress, value); }
     public bool ShowProgress { get => _showProgress; set => Set(ref _showProgress, value); }
     public bool IsSelected { get => _selected; set => Set(ref _selected, value); }
+    public bool IsPlaying { get => _isPlaying; set => Set(ref _isPlaying, value); }
 
     /// <summary>Hover-Markierung (bleibt stehen, solange der Hover-Sender gilt – auch wenn die Maus im EPG-Fenster ist).</summary>
     public bool IsHovered { get => _hovered; set => Set(ref _hovered, value); }

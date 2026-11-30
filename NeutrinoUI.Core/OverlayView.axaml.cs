@@ -89,6 +89,8 @@ public partial class OverlayView : UserControl
     public void SetFullscreen(bool on)
     {
         _fullscreen = on;
+        _vm.IsFullScreen = on;
+        if (ChannelListGrid != null) ChannelListGrid.ColumnDefinitions = new ColumnDefinitions(on ? "1.12*,12,0.88*" : "*,12,480");
         ShowCursor();
         _cursorTimer.Stop();
         if (on) _cursorTimer.Start();
@@ -222,6 +224,21 @@ public partial class OverlayView : UserControl
     void OnPrevBouquet(object? sender, RoutedEventArgs e) => _vm.ChangeBouquetBy(-1);
     void OnNextBouquet(object? sender, RoutedEventArgs e) => _vm.ChangeBouquetBy(+1);
     /// <summary>Klickbare Tastenanzeigen unten (Tag = Name der Taste): wirken wie ein Tastendruck.</summary>
+        void OnEventNavButton(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string tag }) return;
+        e.Handled = true;
+        int page = Math.Max(1, _vm.EventPager.Visible.Count);
+        int steps = tag switch
+        {
+            "EventUp" => -1,
+            "EventDown" => 1,
+            "EventPageUp" => -page,
+            "EventPageDown" => page,
+            _ => 0
+        };
+        if (steps != 0) _vm.ScrollList(steps, overEvents: true);
+    }
     void OnKeyButton(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string tag }) return;

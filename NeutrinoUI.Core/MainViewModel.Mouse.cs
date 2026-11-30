@@ -397,7 +397,7 @@ public sealed partial class MainViewModel
     public bool BouquetNavVisible => !_allMode && !_pickerActive;                       // ◀ ▶ nur in der Bouquet-Liste
     public string F1Text => _allMode ? Loc.T("f1_bouquets") : Loc.T("f1_all");
 
-    string ListTitle(Channel c) => (IsCurrent(c) ? "▶ " : "") + c.Name;
+    string ListTitle(Channel c) => c.Name;
 
     /// <summary>Wechselt zum Bouquet des Senders (nur wenn er im aktuellen Bouquet nicht vorkommt).</summary>
     void SelectBouquetOf(Channel? c)
