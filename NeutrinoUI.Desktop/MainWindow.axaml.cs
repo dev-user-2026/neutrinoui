@@ -14,13 +14,17 @@ public partial class MainWindow : Window
     // (und das Hauptfenster meldet seine Position erst nach dem ersten Verschieben richtig):
     // deshalb wird das Overlay nach dem Start einige Sekunden lang nachsynchronisiert.
     readonly DispatcherTimer _syncTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    readonly DispatcherTimer _winSaveTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     int _syncTicks;
+    bool _restoringWindow;
 
     public MainWindow()
     {
-        InitializeComponent();
+                InitializeComponent();
         Title = $"Neutrino – Enigma2 {AppInfo.Version}";
         DataContext = _vm;
+        RestoreWindowPlacement();
+        _winSaveTimer.Tick += (_, _) => { _winSaveTimer.Stop(); SaveWindowPlacement(); };
 
         _vm.ExitRequested += () => Close();
         _vm.AddLanguageRequested += async () =>
@@ -71,14 +75,23 @@ public partial class MainWindow : Window
             e.Handled = true;
         };
         PointerMoved += (_, _) => _vm.NotifyMouseActivity();
-        PropertyChanged += (_, e) =>
+                PropertyChanged += (_, e) =>
         {
-            if (e.Property == BoundsProperty && Bounds.Height > 100) _vm.ViewportHeight = Bounds.Height;
+            if (e.Property == BoundsProperty && Bounds.Height > 100)
+            {
+                _vm.ViewportHeight = Bounds.Height;
+                ScheduleWindowSave();
+            }
             if (e.Property == WindowStateProperty)
             {
                 bool expanded = WindowState is WindowState.FullScreen or WindowState.Maximized;
                 _vm.IsFullScreen = expanded;
                 _overlay?.SetFullscreen(expanded);
+                if (!_restoringWindow)
+                {
+                    _vm.Settings.WindowFullScreen = WindowState == WindowState.FullScreen;
+                    SaveWindowPlacement();
+                }
                 Dispatcher.UIThread.Post(() => SyncOverlay(force: true), DispatcherPriority.Background);
             }
         };
@@ -87,17 +100,24 @@ public partial class MainWindow : Window
             _vm.WheelVolume(e.Delta.Y);   // Ereignisse im Hauptfenster liegen außerhalb der Oberfläche
             e.Handled = true;
         };
-        PositionChanged += (_, _) => SyncOverlay();
+        PositionChanged += (_, _) => { SyncOverlay(); ScheduleWindowSave(); };
         Activated += (_, _) => SyncOverlay();
         RootGrid.LayoutUpdated += (_, _) => SyncOverlay();
 
-        Opened += async (_, _) =>
+                Opened += async (_, _) =>
         {
             AttachVideo();
             ShowOverlay();
+            if (_vm.Settings.WindowFullScreen)
+            {
+                _restoringWindow = true;
+                WindowState = WindowState.FullScreen;
+                _restoringWindow = false;
+            }
             Focus();
             await _vm.StartAsync();
         };
+        Closing += (_, _) => { _winSaveTimer.Stop(); SaveWindowPlacement(); };
         Closed += (_, _) => _vm.Dispose();
     }
 
@@ -180,6 +200,44 @@ public partial class MainWindow : Window
         var handle = TryGetPlatformHandle();
         return handle != null && handle.HandleDescriptor == "XID"
             && X11Native.TryGetClientOrigin(handle.Handle, out origin);
+    }
+
+        void RestoreWindowPlacement()
+    {
+        var s = _vm.Settings;
+        if (s.WindowWidth is >= 800 and <= 7680) Width = s.WindowWidth.Value;
+        if (s.WindowHeight is >= 500 and <= 4320) Height = s.WindowHeight.Value;
+        if (s.WindowX is { } x && s.WindowY is { } y)
+        {
+            var pt = new PixelPoint(x + 40, y + 40);
+            if (Screens.All.Any(sc => sc.WorkingArea.Contains(pt) || sc.Bounds.Contains(pt)))
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual;
+                Position = new PixelPoint(x, y);
+            }
+        }
+    }
+
+    void ScheduleWindowSave()
+    {
+        if (_restoringWindow || !IsVisible) return;
+        _winSaveTimer.Stop();
+        _winSaveTimer.Start();
+    }
+
+    void SaveWindowPlacement()
+    {
+        if (_restoringWindow) return;
+        var s = _vm.Settings;
+        if (WindowState == WindowState.Normal)
+        {
+            s.WindowX = Position.X;
+            s.WindowY = Position.Y;
+            if (ClientSize.Width >= 800) s.WindowWidth = ClientSize.Width;
+            if (ClientSize.Height >= 500) s.WindowHeight = ClientSize.Height;
+        }
+        s.WindowFullScreen = WindowState == WindowState.FullScreen;
+        s.Save();
     }
 
     void ToggleFullscreen() =>

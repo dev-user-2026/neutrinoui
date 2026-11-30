@@ -19,8 +19,13 @@ public sealed partial class MainViewModel
         await ConnectAsync(reopenDialogOnFail: false);
     }
 
-    public async Task ApplySettingsAsync(ConnectionSettings s)
+        public async Task ApplySettingsAsync(ConnectionSettings s)
     {
+        s.WindowX = _settings.WindowX;
+        s.WindowY = _settings.WindowY;
+        s.WindowWidth = _settings.WindowWidth;
+        s.WindowHeight = _settings.WindowHeight;
+        s.WindowFullScreen = _settings.WindowFullScreen;
         _settings = s;
         _settings.Save();
         await ConnectAsync(reopenDialogOnFail: true);
