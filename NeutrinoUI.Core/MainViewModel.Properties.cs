@@ -6,6 +6,31 @@ public sealed partial class MainViewModel
 {
     // ───────────── Bindbare Eigenschaften ─────────────
 
+        bool _isFullScreen;
+    double _viewportHeight = 742;
+    public bool IsFullScreen
+    {
+        get => _isFullScreen;
+        set { if (_isFullScreen != value) { _isFullScreen = value; Raise(); Raise(nameof(ListMargin)); Raise(nameof(EpgListWidth)); Raise(nameof(EpgDetailWidth)); } }
+    }
+    public double ViewportHeight
+    {
+        get => _viewportHeight;
+        set
+        {
+            if (value <= 100 || Math.Abs(_viewportHeight - value) < 1) return;
+            _viewportHeight = value;
+            int rows = Math.Max(12, (int)Math.Floor((ListHeight - 122) / 31.5));
+            ChannelPager.SetPageSize(rows);
+            EpgPager.SetPageSize(rows);
+            EventPager.SetPageSize(Math.Max(4, rows / 3));
+            Raise(nameof(ListHeight));
+        }
+    }
+    public Avalonia.Thickness ListMargin => _isFullScreen ? new Avalonia.Thickness(128, 0) : new Avalonia.Thickness(24, 0);
+    public double ListHeight => Math.Max(500, Math.Round(_viewportHeight * 0.93));
+    public double EpgListWidth => _isFullScreen ? 540 : 600;
+    public double EpgDetailWidth => _isFullScreen ? 780 : 600;
     public UiMode Mode
     {
         get => _mode;

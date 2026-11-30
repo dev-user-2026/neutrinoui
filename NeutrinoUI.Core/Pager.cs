@@ -5,13 +5,14 @@ namespace NeutrinoUI;
 /// <summary>Liste mit gleitendem Sichtfenster: Tastatur bewegt die Auswahl, Mausrad scrollt das Fenster.</summary>
 public sealed class Pager : ViewModelBase
 {
-    readonly int _size;
+    int _size;
     List<Row> _rows = new();
     int _index, _top, _shownTop = -1;
     bool _dirty;
     Row? _selectedRow;
 
     public Pager(int pageSize) => _size = pageSize;
+    public void SetPageSize(int pageSize) { if (_size == pageSize || pageSize < 1) return; _size = pageSize; _dirty = true; Refresh(); }
 
     public ObservableCollection<Row> Visible { get; } = new();
     public Row? Selected => _index >= 0 && _index < _rows.Count ? _rows[_index] : null;
