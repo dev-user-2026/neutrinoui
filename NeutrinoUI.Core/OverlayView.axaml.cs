@@ -433,7 +433,7 @@ public partial class OverlayView : UserControl
         }
 
         // Klick ins TV-Bild nur bei geöffnetem Haupt-/Untermenü ignorieren; Kanalliste/EPG schließen
-        if (_vm.Mode == UiMode.Menu)
+        if (_vm.Mode == UiMode.Menu || _vm.FavMoveMode)
         {
             e.Handled = true;
             return;
