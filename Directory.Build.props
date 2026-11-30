@@ -6,7 +6,7 @@
     (versionName = Version, versionCode = zweite Stelle).
   -->
   <PropertyGroup>
-    <Version>0.15.0.0</Version>
-    <InformationalVersion>0.15.0.0</InformationalVersion>
+    <Version>0.16.0.0</Version>
+    <InformationalVersion>0.16.0.0</InformationalVersion>
   </PropertyGroup>
 </Project>

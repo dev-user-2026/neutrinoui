@@ -11,10 +11,6 @@
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Optional: libmpv (z. B. libmpv-2.dll) in den Ordner "native" legen; wird neben die Programmdatei kopiert -->
-    <None Include="native\*.dll;native\*.so*;native\*.dylib" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\NeutrinoUI.Core\NeutrinoUI.Core.csproj" />
     <PackageReference Include="Avalonia" Version="11.3.6" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.6" />

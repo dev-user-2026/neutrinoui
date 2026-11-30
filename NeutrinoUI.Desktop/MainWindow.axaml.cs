@@ -108,25 +108,6 @@ public partial class MainWindow : Window
     /// <summary>Legt den VideoView an; bei einem Fehler läuft die App ohne Videobild weiter (error.log).</summary>
     void AttachVideo()
     {
-        // libmpv: eigenes OpenGL-Control (kein natives Fenster)
-        if (_vm.Video is MpvPlayer mpv)
-        {
-            Control? mpvView = null;
-            try
-            {
-                mpvView = new MpvVideoView(mpv);
-                RootGrid.Children.Add(mpvView);
-            }
-            catch (Exception ex)
-            {
-                AppLog.Write(ex);
-                try { if (mpvView != null) RootGrid.Children.Remove(mpvView); }
-                catch (Exception ex2) { AppLog.Write(ex2); }
-                _vm.DisableVideo($"{ex.GetBaseException().Message} ({Loc.T("see_log", AppLog.FilePath)})");
-            }
-            return;
-        }
-
         var player = _vm.MediaPlayer;
         if (player == null) return;          // Video-Player nicht verfügbar
 

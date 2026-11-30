@@ -20,7 +20,7 @@ public sealed class VideoPlayer : IVideoPlayer
     {
         Core.Initialize();   // wirft, wenn LibVLC nicht gefunden wird
         var options = new List<string> { "--network-caching=1500", "--no-osd", "--no-video-title-show",
-                                         "--no-mouse-events", "--no-keyboard-events" };
+                                         "--no-mouse-events", "--no-keyboard-events", "--deinterlace=1", "--deinterlace-mode=yadif2x" };
         if (OperatingSystem.IsAndroid() && audioOutput is "opensles" or "audiotrack")
             options.Add("--aout=" + audioOutput);
         _libVlc = new LibVLC(options.ToArray());
@@ -30,13 +30,15 @@ public sealed class VideoPlayer : IVideoPlayer
             EnableKeyInput = false,
         };
         MediaPlayer.EncounteredError += (_, _) => Error?.Invoke();
-        MediaPlayer.Playing += (_, _) => { ApplyAudio(); ResetWatch(); };
+        MediaPlayer.Playing += (_, _) => { try { MediaPlayer.SetDeinterlace("yadif2x"); } catch { } ApplyAudio(); ResetWatch(); };
         _watch = new System.Threading.Timer(_ => CheckAudio(), null, 4000, 4000);
     }
 
     public void Play(string url, IEnumerable<string>? options = null)
     {
         using var media = new Media(_libVlc, url, FromType.FromLocation);
+        media.AddOption(":deinterlace=1");
+        media.AddOption(":deinterlace-mode=yadif2x");
         if (options != null)
             foreach (var o in options) media.AddOption(":" + o);   // z. B. #EXTVLCOPT:http-reconnect=true
         MediaPlayer.Play(media);

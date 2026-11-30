@@ -113,18 +113,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         var startSettings = ConnectionSettings.Load();
         Loc.SetLanguage(startSettings.Language);   // vor der ersten Meldung/Oberfläche
 
-        // Video-Backend: libmpv (Prototyp, nur Desktop) oder LibVLC; startet mpv nicht, wird LibVLC verwendet
         IVideoPlayer? player = null;
-        if (startSettings.VideoBackend == "mpv" && !OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS())
-        {
-            try { player = new MpvPlayer(); }
-            catch (Exception ex)
-            {
-                AppLog.Write(ex);
-                _backendNote = Loc.T("msg_mpv_fallback", ex.GetBaseException().Message);
-            }
-        }
-        try { player ??= new VideoPlayer(startSettings.AudioOutput); }
+        try { player = new VideoPlayer(startSettings.AudioOutput); }
         catch (Exception ex) { _videoError = ex.Message; }
 
         if (player != null)

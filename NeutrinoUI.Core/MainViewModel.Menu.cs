@@ -142,25 +142,6 @@ public sealed partial class MainViewModel
         return row;
     }
 
-    static readonly string[] VideoBackends = { "", "mpv" };
-
-    /// <summary>Menüeintrag (Desktop): Video-Backend LibVLC oder libmpv (Prototyp); gilt nach einem Neustart der App.</summary>
-    Row VideoBackendRow(string key)
-    {
-        var row = new Row { Title = Loc.T("menu_video_backend") };
-        void Update() => row.Right = $"‹ {(_settings.VideoBackend == "mpv" ? "mpv" : "LibVLC")} ›";
-        Update();
-        row.Action = () =>
-        {
-            int i = Array.IndexOf(VideoBackends, _settings.VideoBackend);
-            _settings.VideoBackend = VideoBackends[(i + 1) % VideoBackends.Length];
-            _settings.Save();
-            Update();
-            Notify(Loc.T("msg_restart_needed"));
-        };
-        return row;
-    }
-
     static readonly string[] AudioOutputs = { "", "opensles", "audiotrack" };
 
     /// <summary>Menüeintrag (nur Android): Audioausgabe von LibVLC wählen; gilt nach einem Neustart der App.</summary>
@@ -200,7 +181,7 @@ public sealed partial class MainViewModel
         }),
         LanguageRow("6"),
         new Row { Title = Loc.T("menu_add_language"), Right = "›", Action = () => { SaveMenuSelection(); CloseMenu(); AddLanguageRequested?.Invoke(); } },
-    }.Concat(OperatingSystem.IsAndroid() ? new[] { AudioOutputRow("7") } : new[] { VideoBackendRow("7") }).ToList();
+    }.Concat(OperatingSystem.IsAndroid() ? new[] { AudioOutputRow("7") } : Array.Empty<Row>()).ToList();
 
     List<Row> ReceiverRows() => new()
     {
