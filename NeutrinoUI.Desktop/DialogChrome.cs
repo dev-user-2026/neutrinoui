@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -17,12 +18,21 @@ public static class DialogChrome
         if (!double.IsNaN(win.Height) && win.Height > 0) win.Height += 46;
         else win.SizeToContent = SizeToContent.Height;
 
-        win.AddHandler(InputElement.KeyDownEvent, (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; if (showClose || showBack) win.Close(); } }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        win.Opened += (_, _) => win.Activate();
+        win.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+        {
+            if (e.Key == Key.Escape)
+            {
+                e.Handled = true;
+                if (showClose || showBack) win.Close();
+            }
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
 
         var backBtn = new Button
         {
+            Focusable = false, IsTabStop = false,
             Content = new Viewbox { Width = 18, Height = 18, Child = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse("M20,11H7.83L13.42,5.41L12,4L4,12L12,20L13.41,18.59L7.83,13H20V11Z"), Fill = Brushes.White, Stretch = Stretch.Uniform } },
-            Focusable = false, IsTabStop = false, Width = 44, Height = 46, Padding = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.White,
+            Width = 44, Height = 46, Padding = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.White,
             HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center
         };
         backBtn.Click += (_, _) => win.Close();
@@ -31,8 +41,9 @@ public static class DialogChrome
 
         var closeBtn = new Button
         {
+            Focusable = false, IsTabStop = false,
             Content = new Viewbox { Width = 16, Height = 16, Child = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse("M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"), Fill = Brushes.White, Stretch = Stretch.Uniform } },
-            Focusable = false, IsTabStop = false, Width = 44, Height = 46, Padding = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.White,
+            Width = 44, Height = 46, Padding = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.White,
             HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center
         };
         closeBtn.Click += (_, _) => win.Close();

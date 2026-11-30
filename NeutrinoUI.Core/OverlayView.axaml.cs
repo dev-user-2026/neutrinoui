@@ -75,6 +75,7 @@ public partial class OverlayView : UserControl
                 _cursorHidden = true;
             }
         };
+        AddHandler(InputElement.KeyDownEvent, (_, e) => { if (!_vm.ModalDialogOpen && e.Source is not TextBox && e.Key is not (Key.F11 or Key.F12)) { _vm.OnKey(e.Key, e.KeyModifiers); e.Handled = true; } }, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Bubble, handledEventsToo: true);
         PointerExited += (_, _) => { _pointerInside = false; _vm.HoverRow(null); };
         AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Bubble, handledEventsToo: true);

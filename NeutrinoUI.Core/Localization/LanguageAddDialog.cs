@@ -22,7 +22,7 @@ public static class LanguageAddDialog
             dlg.Content = MobileDialogs.BuildWindowFrame(Loc.T("dlg_add_lang_title"), body, () => { if (!busy) { tcs.TrySetResult(null); dlg.Close(); } }, () => !busy, cb => setBack = cb);
             dlg.AddHandler(InputElement.KeyDownEvent, (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; if (!busy) { tcs.TrySetResult(null); dlg.Close(); } } }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
             dlg.AddHandler(InputElement.KeyDownEvent, (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; if (!busy) { tcs.TrySetResult(null); dlg.Close(); } } }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
-            dlg.Opened += (_, _) => Dispatcher.UIThread.Post(() => { listBox.Focus(); listBox.ContainerFromIndex(0)?.Focus(); }, DispatcherPriority.Input);
+            dlg.Opened += (_, _) => { dlg.Activate(); Dispatcher.UIThread.Post(() => { listBox.Focus(); listBox.ContainerFromIndex(0)?.Focus(); }, DispatcherPriority.Input); };
             dlg.Closed += (_, _) => tcs.TrySetResult(null);
             await dlg.ShowDialog(owner);
             return await tcs.Task;
