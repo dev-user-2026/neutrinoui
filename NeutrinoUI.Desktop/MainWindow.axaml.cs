@@ -195,7 +195,6 @@ public partial class MainWindow : Window
             return;
         }
         if (_vm.ModalDialogOpen || e.Source is TextBox) return;
-            if (_vm.Mode != UiMode.Tv) { e.Handled = true; return; }
         if (e.Key == Key.F11)
             ToggleFullscreen();
         else
