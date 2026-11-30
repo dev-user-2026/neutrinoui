@@ -4,6 +4,7 @@ public sealed partial class MainViewModel
 {
     void ShowInfoBar()
     {
+        if (Mode != UiMode.Tv) return;
         InfoBarVisible = true;
         _infoTimer.Stop();
         _infoTimer.Interval = TimeSpan.FromSeconds(_infoDurations[_settingSlots[0]]);

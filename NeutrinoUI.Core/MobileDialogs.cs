@@ -50,7 +50,7 @@ public static class MobileDialogs
         DockPanel.SetDock(header, Dock.Top);
         dock.Children.Add(header); dock.Children.Add(body);
         var card = new Border { BorderBrush = SolidColorBrush.Parse("#FF334155"), BorderThickness = new Thickness(1), Background = SolidColorBrush.Parse("#FF162036"), Child = dock };
-        card.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; onClose(); } };
+        card.AddHandler(InputElement.KeyDownEvent, (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; onClose(); } }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         return card;
     }
 

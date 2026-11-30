@@ -17,7 +17,7 @@ public static class DialogChrome
         if (!double.IsNaN(win.Height) && win.Height > 0) win.Height += 46;
         else win.SizeToContent = SizeToContent.Height;
 
-        win.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; if (showClose || showBack) win.Close(); } };
+        win.AddHandler(InputElement.KeyDownEvent, (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; if (showClose || showBack) win.Close(); } }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
 
         var backBtn = new Button
         {
