@@ -57,7 +57,7 @@ public partial class MainWindow : Window
             if (result != null) await _vm.ApplySettingsAsync(result);
         };
 
-        KeyDown += OnKeyDown;
+        AddHandler(InputElement.KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         // Klicks, die im Hauptfenster statt im Overlay ankommen (z. B. Debian/X11, wenn das Overlay keine
         // Mauseingaben bekommt): dieselben Aktionen wie im Overlay – Klick = Kanalliste, Doppelklick = Vollbild,
         // Rechtsklick = Info/EPG, Mittelklick = Menü (jeweils im TV-Bild)
@@ -130,7 +130,7 @@ public partial class MainWindow : Window
     void ShowOverlay()
     {
         _overlay = new OverlayWindow(_vm);
-        _overlay.KeyDown += OnKeyDown;
+        _overlay.AddHandler(InputElement.KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         _overlay.ToggleFullscreenRequested += ToggleFullscreen;
         _overlay.Opened += (_, _) => SyncOverlay(force: true);   // erst jetzt ist das Fenster beim Fenstermanager angemeldet
 

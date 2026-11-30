@@ -22,7 +22,7 @@ public static class DialogChrome
         var backBtn = new Button
         {
             Content = new Viewbox { Width = 18, Height = 18, Child = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse("M20,11H7.83L13.42,5.41L12,4L4,12L12,20L13.41,18.59L7.83,13H20V11Z"), Fill = Brushes.White, Stretch = Stretch.Uniform } },
-            Width = 44, Height = 46, Padding = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.White,
+            Focusable = false, IsTabStop = false, Width = 44, Height = 46, Padding = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.White,
             HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center
         };
         backBtn.Click += (_, _) => win.Close();
@@ -32,7 +32,7 @@ public static class DialogChrome
         var closeBtn = new Button
         {
             Content = new Viewbox { Width = 16, Height = 16, Child = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse("M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"), Fill = Brushes.White, Stretch = Stretch.Uniform } },
-            Width = 44, Height = 46, Padding = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.White,
+            Focusable = false, IsTabStop = false, Width = 44, Height = 46, Padding = new Thickness(0), Background = Brushes.Transparent, Foreground = Brushes.White,
             HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center
         };
         closeBtn.Click += (_, _) => win.Close();
