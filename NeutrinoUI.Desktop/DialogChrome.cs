@@ -8,7 +8,7 @@ namespace NeutrinoUI;
 
 public static class DialogChrome
 {
-    public static void Apply(Window win, string title, Control body, bool showClose = true)
+    public static void Apply(Window win, string title, Control body, bool showClose = true, bool showBack = true)
     {
         win.Title = title;
         win.SystemDecorations = SystemDecorations.None;
@@ -27,7 +27,7 @@ public static class DialogChrome
         };
         backBtn.Click += (_, _) => win.Close();
 
-        var titleText = new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
+        var titleText = new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(showBack ? 8 : 14, 0, 8, 0) };
 
         var closeBtn = new Button
         {
@@ -40,7 +40,8 @@ public static class DialogChrome
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Height = 46, Background = SolidColorBrush.Parse("#FF0F172A") };
         header.PointerPressed += (_, e) => { if (e.GetCurrentPoint(header).Properties.IsLeftButtonPressed) win.BeginMoveDrag(e); };
         Grid.SetColumn(backBtn, 0); Grid.SetColumn(titleText, 1); Grid.SetColumn(closeBtn, 2);
-        if (showClose) { header.Children.Add(backBtn); header.Children.Add(closeBtn); }
+        if (showClose && showBack) header.Children.Add(backBtn);
+        if (showClose) header.Children.Add(closeBtn);
         header.Children.Add(titleText);
 
         var dock = new DockPanel();

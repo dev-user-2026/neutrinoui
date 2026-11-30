@@ -8,9 +8,9 @@ namespace NeutrinoUI;
 
 public static class MobileDialogs
 {
-    public static Control BuildWindowFrame(string title, Control body, Action close, Func<bool>? canClose = null, Action<Action<bool>>? bindCloseEnabled = null)
+    public static Control BuildWindowFrame(string title, Control body, Action close, Func<bool>? canClose = null, Action<Action<bool>>? bindCloseEnabled = null, bool showBack = true)
     {
-        var titleText = new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
+        var titleText = new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(showBack ? 8 : 14, 0, 8, 0) };
         var backBtn = new Button
         {
             Focusable = false,
@@ -44,7 +44,7 @@ public static class MobileDialogs
 
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Height = 46, Background = SolidColorBrush.Parse("#FF0F172A") };
         Grid.SetColumn(backBtn, 0); Grid.SetColumn(titleText, 1); Grid.SetColumn(closeBtn, 2);
-        header.Children.Add(backBtn); header.Children.Add(titleText); header.Children.Add(closeBtn);
+        if (showBack) header.Children.Add(backBtn); header.Children.Add(titleText); header.Children.Add(closeBtn);
 
         var dock = new DockPanel();
         DockPanel.SetDock(header, Dock.Top);

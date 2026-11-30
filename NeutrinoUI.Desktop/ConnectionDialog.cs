@@ -5,7 +5,7 @@ namespace NeutrinoUI;
 
 public sealed class ConnectionDialog : Window
 {
-    public ConnectionDialog(ConnectionSettings settings)
+    public ConnectionDialog(ConnectionSettings settings, bool fromMenu = false)
     {
         Width = 460;
         CanResize = false;
@@ -15,7 +15,7 @@ public sealed class ConnectionDialog : Window
 
         var view = new ConnectionView(settings);
         view.Finished += result => Close(result);
-        DialogChrome.Apply(this, "Enigma2-Receiver (OpenWebif)", view);
+        DialogChrome.Apply(this, "Enigma2-Receiver (OpenWebif)", view, showBack: fromMenu);
         Opened += (_, _) => view.FocusHost();
     }
 }

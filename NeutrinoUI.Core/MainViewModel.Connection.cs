@@ -26,7 +26,7 @@ public sealed partial class MainViewModel
         await ConnectAsync(reopenDialogOnFail: true);
     }
 
-    void RequestConnectionDialog() => ConnectionDialogRequested?.Invoke(_settings.Clone());
+    void RequestConnectionDialog(bool fromMenu = false) { OpenedFromMenu = fromMenu; ConnectionDialogRequested?.Invoke(_settings.Clone()); }
 
     async Task ConnectAsync(bool reopenDialogOnFail)
     {

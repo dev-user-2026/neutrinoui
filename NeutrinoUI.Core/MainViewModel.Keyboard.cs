@@ -73,7 +73,7 @@ public sealed partial class MainViewModel
                 case Key.PageUp: if (_favGrabbed) MoveFavoriteStep(-pg); else ChannelPager.MovePage(-1); return;
                 case Key.PageDown: if (_favGrabbed) MoveFavoriteStep(+pg); else ChannelPager.MovePage(+1); return;
                 case Key.Enter: ToggleFavGrab(); return;
-                case Key.Escape: case Key.Back: ToggleFavMoveMode(); return;
+                case Key.Escape: case Key.Back: if (_favGrabbed) ToggleFavGrab(); else ToggleFavMoveMode(); return;
                 default: return;
             }
         }

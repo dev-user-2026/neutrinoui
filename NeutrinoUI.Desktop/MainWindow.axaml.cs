@@ -45,7 +45,7 @@ public partial class MainWindow : Window
             // Overlay ausblenden, sonst könnte es den modalen Dialog verdecken
             _vm.ModalDialogOpen = true;
             _overlay?.Hide();
-            var dialog = new ConnectionDialog(settings);
+            var dialog = new ConnectionDialog(settings, fromMenu: _vm.OpenedFromMenu);
             var result = await dialog.ShowDialog<ConnectionSettings?>(this);
             _vm.ModalDialogOpen = false;
             if (_overlay != null)

@@ -208,7 +208,7 @@ public sealed partial class MainViewModel
         new Row { Title = Loc.T("menu_wake"), Action = () => _ = PowerAsync(4, Loc.T("msg_waking")) },
         new Row { Title = Loc.T("menu_restart_gui"), Action = () => _ = PowerAsync(3, Loc.T("msg_restarting")) },
         new Row { Title = Loc.T("menu_receiver_info"), Right = "›", Action = () => PushMenu("menu_receiver_info", InfoRows) },
-        new Row { Title = Loc.T("menu_connection"), Action = () => { CloseMenu(); RequestConnectionDialog(); } },
+        new Row { Title = Loc.T("menu_connection"), Action = () => { SaveMenuSelection(); CloseMenu(); RequestConnectionDialog(fromMenu: true); } },
     };
 
     async Task PowerAsync(int newState, string message)
